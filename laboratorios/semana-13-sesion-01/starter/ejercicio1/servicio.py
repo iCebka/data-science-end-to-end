@@ -33,10 +33,7 @@ if os.environ.get("CARGAR_MODELO", "si") == "si":
     # (MlflowClient().get_model_version_by_alias(NOMBRE, ALIAS)), guarda su
     # numero en version_servida y carga el modelo de esa version con
     # mlflow.sklearn.load_model(f"models:/{NOMBRE}/{version_servida}").
-    registrado = MlflowClient().get_model_version_by_alias
-    version_servida = registrado.version
-
-    modelo = mlflow.sklearn.load_model('models:{NOMBRE}/{version_servida}')
+    pass
 
 app = FastAPI(title="Tarifa estimada de taxis")
 

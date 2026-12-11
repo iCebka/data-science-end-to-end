@@ -44,10 +44,6 @@ with mlflow.start_run(run_name=f"red-{neuronas}"):
     # registered_model_name=NOMBRE. log_model devuelve informacion del
     # modelo: su atributo registered_model_version es el numero de la
     # version nueva.
-
-    registro_modelo = mlflow.sklearn.log_model(modelo, "modelo", registered_model_name=)
     version = None
 
 print(f"Version {version} de {NOMBRE}: red de {neuronas} neuronas, MAE {mae:.4f}")
-
-# python registrar_modelo.py 100
