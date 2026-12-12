@@ -1,0 +1,9 @@
+name: laboratorio-14-01
+
+services:
+  ejercicio2:
+    build:
+      context: .
+      dockerfile: Dockerfile.ej2
+    volumes:
+      - ./output/ejercicio2:/app/output
