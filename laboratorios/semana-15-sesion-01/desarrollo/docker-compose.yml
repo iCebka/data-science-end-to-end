@@ -1,0 +1,11 @@
+name: laboratorio-15-01
+
+services:
+  ejercicio1:
+    build:
+      context: .
+      dockerfile: Dockerfile.ej1
+  ejercicio2:
+    build:
+      context: .
+      dockerfile: Dockerfile.ej2
