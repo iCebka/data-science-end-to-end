@@ -51,8 +51,14 @@ _to_delete/
 laboratorios/semana-08-sesion-02/desarrollo/plantilla-eda/our_dataset/*.csv
 
 # Resultados CSV generados
-laboratorios/semana-08-sesion-02/desarrollo/plantilla-eda/output/*.csv
+/laboratorios/semana-08-sesion-02/desarrollo/plantilla-eda/output/*.csv
+!/laboratorios/semana-08-sesion-02/desarrollo/plantilla-eda/output/modelo_etiquetado.csv
 
 # Otros archivos temporales
 __pycache__/
 *.pyc
+
+# Cachés y bases locales de los laboratorios
+/laboratorios/**/.pytest_cache/
+/laboratorios/**/mlflow.db
+/laboratorios/**/mlflow.db-*
