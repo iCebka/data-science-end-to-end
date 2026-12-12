@@ -551,4 +551,4 @@ Así, el modelo podría utilizar esta información para aprender diferencias en 
 
 ## Nota sobre el proyecto de laboratorio
 
-Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio usa la versión simplificada iniciada en 08-02.
+Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio 3 y sus equivalente siguientes usarán la versión simplificada iniciada aquí.
