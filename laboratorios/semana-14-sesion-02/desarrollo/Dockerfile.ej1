@@ -1,0 +1,6 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY ejercicio1/ ./
+CMD ["sh", "-ec", "python graficos_tarifa.py && mkdir -p /app/output && cp grafico_tecnico.png grafico_ejecutivo.png /app/output/"]
