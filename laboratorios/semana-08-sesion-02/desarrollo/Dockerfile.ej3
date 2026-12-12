@@ -5,6 +5,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-COPY ./plantilla-eda .
+COPY plantilla-eda/explorar_final.py .
+COPY plantilla-eda/output/modelo_etiquetado.csv output/
 
 CMD ["python3", "explorar_final.py"]

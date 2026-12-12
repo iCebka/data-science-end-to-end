@@ -158,6 +158,11 @@ def main():
     args.salida.mkdir(parents=True, exist_ok=True)
     base = base.sort_values(['VALUATION_DATE','PLAYER_ID'])
     base.to_csv(args.salida/'auditoria_enriquecida.csv', index=False)
+    # La evaluación necesita saber cuándo se observó la etiqueta.
+    if 'FECHA_VALUACION_FUTURA' in base:
+        verdad = base[['PLAYER_ID', 'VALUATION_DATE', args.target, 'FECHA_VALUACION_FUTURA']]
+        verdad.to_csv(args.salida/'verdad_depreciacion.csv.gz', index=False,
+                      compression={'method': 'gzip', 'mtime': 0})
     features = ['PLAYER_ID','VALUATION_DATE','CLUB_ID','COMPETITION_ID',
                 'EDAD_ANIOS','FOOT','HEIGHT_IN_CM','POSITION','SUB_POSITION',
                 'MARKET_VALUE_IN_EUR','VALOR_PREVIO_12M_EUR',

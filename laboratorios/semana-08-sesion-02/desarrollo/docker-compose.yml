@@ -1,3 +1,5 @@
+name: laboratorio-08-02
+
 services:
   ejercicio1:
     build:

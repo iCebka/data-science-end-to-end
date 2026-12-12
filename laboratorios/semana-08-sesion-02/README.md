@@ -2,11 +2,13 @@
 
 > Objetivo de la sesión: explorar el dataset de tu proyecto con estadística descriptiva y visualizaciones para identificar patrones, outliers y supuestos que romperían un modelo antes de entrenarlo.
 
-**Lectura previa de esta sesión:** ["A Data Scientist's Essential Guide to Exploratory Data Analysis"](https://towardsdatascience.com/a-data-scientists-essential-guide-to-exploratory-data-analysis-25637eee0cf6/), Towards Data Science.
+**Lectura previa de esta sesión:** ["A Data Scientist's Essential Guide to Exploratory Data Analysis"](https://medium.com/data-science/a-data-scientists-essential-guide-to-exploratory-data-analysis-25637eee0cf6), Towards Data Science.
 
 **Referencia de esta sesión:** [Machine Learning Zoomcamp, Módulo 1 (DataTalksClub)](https://github.com/DataTalksClub/machine-learning-zoomcamp).
 
 ## Requisitos antes de esta sesión
+
+**Solución.** Instalar [las dependencias](./desarrollo/requirements.txt) con Python 3.12. Abrir los notebooks [exploración](./desarrollo/ejercicio1_explorar.ipynb) y [relaciones](./desarrollo/ejercicio2_relaciones.ipynb) desde `desarrollo/` y ejecutar todas las celdas.
 
 pandas y matplotlib ya vienen en el Codespace. En tu laptop, instálalos con `pip install -r requirements.txt` desde la raíz del repositorio. Verifica con:
 
@@ -215,25 +217,25 @@ Al aplicar la regla del IQR, obtuvimos un límite inferior de -13.85 USD y uno s
 
 Después de excluir estas observaciones, encontramos una correlación de Pearson de 0.971 entre distancia y tarifa, y de 0.932 entre duración y tarifa. Ambas muestran una relación lineal positiva fuerte en el conjunto filtrado. Sin embargo, estos resultados no permiten concluir que debamos eliminar definitivamente todos los valores marcados como atípicos. Primero sería necesario examinar su coherencia con las características de cada viaje.
 
-![figura_1](desarrollo\output\ejercicio1\figures\hist_tarifa.png)
-![figura_2](desarrollo\output\ejercicio1\figures\boxplot_tarifa.png)
-![figure_3](desarrollo\output\ejercicio1\figures\scatter_distancia_vs_tarifa.png)
-![figure_4)](desarrollo\output\ejercicio1\figures\filtrado_scatter_distancia_vs_tarifa.png)
+![figura_1](desarrollo/output/ejercicio1/figures/hist_tarifa.png)
+![figura_2](desarrollo/output/ejercicio1/figures/boxplot_tarifa.png)
+![figure_3](desarrollo/output/ejercicio1/figures/scatter_distancia_vs_tarifa.png)
+![figure_4)](desarrollo/output/ejercicio1/figures/filtrado_scatter_distancia_vs_tarifa.png)
 
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-ACTIVIDAD NO REALIZADA EN CLASE
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Tu razonamiento:**
 
-ACTIVIDAD NO REALIZADA EN CLASE
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-ACTIVIDAD NO REALIZADA EN CLASE
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 ## Ejercicio 2: relaciones entre variables
 
@@ -243,7 +245,7 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_relaciones.ipynb`](./starter/ej
 
 Encontramos una relación lineal positiva fuerte entre la distancia y la tarifa, con una correlación de Pearson de 0.9602. Sin embargo, el gráfico también muestra una concentración de 300 viajes con una tarifa exactamente igual a 70 USD, independientemente de su distancia, que varía entre 0 y 45.43 km. Esto sugiere que podría existir una tarifa fija, un límite aplicado al cobro o alguna particularidad en el registro de estos viajes. También observamos tarifas positivas para viajes de distancia cero, que sería necesario examinar por separado.
 
-![figura_5](desarrollo\output\ejercicio2\figures\distancia_vs_tarifa.png)
+![figura_5](desarrollo/output/ejercicio2/figures/distancia_vs_tarifa.png)
 
 **Hallazgo 2: qué pasa con la propina según el método de pago, y si crees que describe a los pasajeros o al sistema que registra los datos.**
 
@@ -253,7 +255,25 @@ De los 888 viajes pagados en efectivo, el 100% registra una propina de cero, mie
 
 La duración presenta una correlación de 0.9559 con la tarifa, muy cercana a la correlación de 0.9602 que encontramos para la distancia. Sin embargo, no podríamos utilizar la duración real del viaje para predecir la tarifa al momento de solicitarlo, porque esta información todavía no está disponible. Hacerlo introduciría una fuga de información (data leakage) al utilizar una variable que solo conoceremos después de completar el viaje. Una alternativa sería utilizar una duración estimada a partir de la ruta y las condiciones de tráfico, siempre que esa estimación esté disponible al momento de la solicitud.
 
+Después de la limpieza quedaron 119 viajes con pasajeros sin registrar y 19 con el valor cero. Son dos recuentos distintos del último TODO.
+
 ## Ejercicio 3: explora el dataset de tu proyecto
+
+[Archivos del Ejercicio 3](desarrollo/ejercicio3/README.md)
+
+
+La solución está en el [notebook de exploración](desarrollo/plantilla-eda/explorar_proyecto.ipynb). El [CSV entregado](desarrollo/plantilla-eda/output/modelo_etiquetado.csv) permite ejecutarlo directamente.
+
+Para regenerar el dataset y el archivo de auditoría, coloca las tres exportaciones Gold de este ejercicio en `desarrollo/plantilla-eda/our_dataset/`. El repositorio conserva el CSV de modelado y la auditoría se genera localmente. En `desarrollo/plantilla-eda/` ejecuta:
+
+```bash
+python analizar_valuaciones_horizonte.py
+python create_targets.py
+python generar_dataset_modelo_gold.py
+```
+
+El tercero escribe `output/modelo_etiquetado.csv`, la auditoría y el [archivo de etiquetas y fechas](desarrollo/plantilla-eda/output/verdad_depreciacion.csv.gz) usado para el monitoreo. El CSV de modelado regenerado coincidió byte a byte con el entregado. La fecha futura va en el archivo de monitoreo, fuera de las entradas del modelo.
+
 
 ```
 Paso 1: resumen
@@ -519,7 +539,7 @@ No tener registros de partidos no equivale a haber jugado cero minutos.
 
 ## Antes de la próxima sesión
 
-**Lectura:** ["Feature Engineering that Makes Business Sense"](https://towardsdatascience.com/feature-engineering-that-makes-business-sense-419b9403236e/), Towards Data Science.
+**Lectura:** ["Feature Engineering that Makes Business Sense"](https://medium.com/data-science/feature-engineering-that-makes-business-sense-419b9403236e), Towards Data Science.
 
 La tarifa fija de JFK y la hora del día no existen como columnas del dataset de taxis. ¿Cómo le darías esa información a un modelo?
 
@@ -528,3 +548,7 @@ Podríamos crear nuevas características a partir de las columnas que ya tenemos
 Para representar la hora del día, extraeríamos la hora de `fecha_hora_inicio` y podríamos crear otra variable binaria, `es_hora_pico`, que identifique los horarios de mayor demanda.
 
 Así, el modelo podría utilizar esta información para aprender diferencias en las tarifas según el tipo de ruta y el horario, sin depender únicamente de la distancia y la duración.
+
+## Nota sobre el proyecto de laboratorio
+
+Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio usa la versión simplificada iniciada en 08-02.
