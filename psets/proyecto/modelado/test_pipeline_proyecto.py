@@ -11,7 +11,7 @@ from modelado.validacion import errores
 def test_features_y_dato_faltante():
     datos = pd.DataFrame({"EDAD_ANIOS": [29, 30, 35], "VARIACION_PREVIA_12M_PCT": [-19, -20, np.nan]})
     salida = agregar_features(datos)
-    assert salida.ES_MAYOR_30.tolist() == [0, 1, 1]
+    assert salida.ES_MAYOR_30.tolist() == [0, 0, 1]
     assert salida.CAIDA_PREVIA_20.iloc[:2].tolist() == [0, 1]
     assert pd.isna(salida.CAIDA_PREVIA_20.iloc[2])
 
