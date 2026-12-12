@@ -1,0 +1,7 @@
+name: laboratorio-15-02
+
+services:
+  integrador:
+    build: .
+    volumes:
+      - ./output:/app/output
