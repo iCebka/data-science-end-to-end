@@ -47,8 +47,11 @@ mlartifacts/
 # Material reemplazado (no se sube)
 _to_delete/
 
-# Datasets Gold exportados
-laboratorios/semana-08-sesion-02/desarrollo/plantilla-eda/our_dataset/*.csv
+# Tablas Gold de 08-02. Se versionan las tres copias comprimidas.
+/laboratorios/semana-08-sesion-02/desarrollo/plantilla-eda/our_dataset/*
+!/laboratorios/semana-08-sesion-02/desarrollo/plantilla-eda/our_dataset/dim_player.csv.gz
+!/laboratorios/semana-08-sesion-02/desarrollo/plantilla-eda/our_dataset/fact_player_match.csv.gz
+!/laboratorios/semana-08-sesion-02/desarrollo/plantilla-eda/our_dataset/fact_player_valuation.csv.gz
 
 # Resultados CSV generados
 /laboratorios/semana-08-sesion-02/desarrollo/plantilla-eda/output/*.csv
