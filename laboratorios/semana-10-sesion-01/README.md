@@ -2,11 +2,13 @@
 
 > Objetivo de la sesión: entrenar un modelo de línea base y un modelo de ensamblaje sobre los datos preparados de tu proyecto, y aplicar regularización cuando el modelo se sobreajusta, sin derivar la matemática del descenso de gradiente.
 
-**Lectura previa de esta sesión:** ["Ensembles in Machine Learning"](https://towardsdatascience.com/ensembles-in-machine-learning-9128215629d1/), Towards Data Science.
+**Lectura previa de esta sesión:** ["Ensembles in Machine Learning"](https://medium.com/data-science/ensembles-in-machine-learning-9128215629d1), Towards Data Science.
 
 **Referencia de esta sesión:** [Ensemble methods (documentación oficial de scikit-learn)](https://scikit-learn.org/stable/modules/ensemble.html).
 
 ## Requisitos antes de esta sesión
+
+**Solución.** Instalar [las dependencias](./desarrollo/requirements.txt) con Python 3.12. Abrir [línea base y ensamblaje](./desarrollo/ejercicio1_linea_base_y_ensamblaje.ipynb) y [regularización](./desarrollo/ejercicio2_regularizacion.ipynb) desde `desarrollo/`. Para reconstruir y ejecutar los scripts en contenedores, usar `docker compose run --build --rm ejercicio1` o `ejercicio2` desde `desarrollo/`. Los CSV de resultados quedan en `desarrollo/output/`.
 
 Nada nuevo que instalar: todo lo de hoy está en scikit-learn, que ya usaste la sesión pasada. Ten a mano el script `pipeline_proyecto.py` de tu proyecto, de la Semana 9, Sesión 2.
 
@@ -49,381 +51,86 @@ Al limitar la profundidad del árbol a 8, espero que aumente un poco el error de
 
 **Lo que confirmó la tabla, TODO por TODO:**
 
-```python
-# TODO 1: la linea base, un DummyRegressor que siempre predice la mediana
-# de la tarifa de entrenamiento.
-linea_base = DummyRegressor(strategy="median")
-evaluar("linea base", linea_base)
+| Modelo | MAE entrenamiento (USD) | MAE prueba (USD) | Brecha (USD) |
+|---|---:|---:|---:|
+| Línea base | 13.1998 | 12.5308 | −0.6690 |
+| Árbol sin límite | 0.0029 | 1.7017 | 1.6988 |
+| Árbol, profundidad 8 | 1.0098 | 1.2728 | 0.2630 |
+| Bosque aleatorio | 0.4739 | 1.3016 | 0.8276 |
 
-# TODO 2: un arbol de decision (DecisionTreeRegressor) sin ningun limite,
-# con random_state=42.
-arbol = DecisionTreeRegressor(random_state=42)
-evaluar("arbol sin limite", arbol)
-
-# TODO 3: el mismo arbol, regularizado con max_depth=8.
-arbol_limitado = DecisionTreeRegressor(max_depth=8, random_state=42)
-evaluar("arbol max_depth=8", arbol_limitado)
-
-# TODO 4: un bosque aleatorio (RandomForestRegressor) de 200 arboles, con
-# random_state=42.
-bosque = RandomForestRegressor(n_estimators=200, random_state=42)
-evaluar("bosque aleatorio", bosque)
-```
-
-```
-s10w1e1  | linea base                   entrenamiento 13.1998   prueba 12.5308
-s10w1e1  | arbol sin limite             entrenamiento  0.0029   prueba  1.7143
-s10w1e1  | arbol max_depth=8            entrenamiento  1.0098   prueba  1.2773
-s10w1e1  | bosque aleatorio             entrenamiento  0.4744   prueba  1.2993
-s10w1e1  | 
-s10w1e1  |            modelo  mae_entrenamiento  mae_prueba  brecha  segundos
-s10w1e1  |        linea base            13.1998     12.5308 -0.6690     0.017
-s10w1e1  |  arbol sin limite             0.0029      1.7143  1.7114     0.013
-s10w1e1  | arbol max_depth=8             1.0098      1.2773  0.2675     0.009
-s10w1e1  |  bosque aleatorio             0.4744      1.2993  0.8250     0.903
-s10w1e1 exited with code 0
-```
-
-
-La línea base obtuvo el mayor error, mientras que el árbol sin límite presentó un sobreajuste evidente: su MAE fue prácticamente cero en entrenamiento, pero aumentó a 1.7143 en prueba. Al limitar la profundidad a 8, la brecha disminuyó de 1.7114 a 0.2675 y el error de prueba también mejoró. El bosque aleatorio redujo el error de prueba respecto al árbol sin límite, pero no superó al árbol limitado.
-
-El mejor modelo fue el árbol con max_depth=8, con un MAE de prueba de 1.2773, ligeramente inferior al 1.2993 del bosque aleatorio. Esto confirma que aumentar la complejidad del modelo no garantiza una mejor generalización.
+El árbol sin límite casi memoriza el entrenamiento. Al limitar la profundidad a 8, su error de prueba bajó a 1.2728 USD y quedó por debajo del bosque.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-ACTIVIDAD NO REALIZADA EN CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Tu razonamiento:**
 
-ACTIVIDAD NO REALIZADA EN CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-ACTIVIDAD NO  REALIZADA EN CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 ## Ejercicio 2: regularizar una regresión que se sobreajusta
 
 Solo o en pareja. Notebook: [`starter/ejercicio2_regularizacion.ipynb`](./starter/ejercicio2_regularizacion.ipynb), sobre el mismo `viajes_features.csv` y con la misma preparación importada. Mismo esqueleto del Ejercicio 1; `evaluar` acepta además `grado_interacciones=3`, que agrega como columnas todos los productos entre columnas hasta grado 3. Los pasos 1 a 3 tienen `TODO`; los pasos 4 y 5 solo tienen la comprobación. Complétalos hasta que todas digan `OK`.
 
-```
-s10w1e2  | Filas de entrenamiento: 2380
-s10w1e2  | linea base                         entrenamiento 13.1998   prueba 12.5308
-s10w1e2  | lineal grado 3                     entrenamiento  0.8892   prueba 22.7273
-s10w1e2  | ridge grado 3                      entrenamiento  1.0272   prueba 1.3209
-s10w1e2  | gradient boosting                  entrenamiento  1.0705   prueba 1.2750
-s10w1e2  | 
-s10w1e2  |            modelo  mae_entrenamiento  mae_prueba  brecha  segundos
-s10w1e2  |        linea base            13.1998     12.5308 -0.6690     0.013
-s10w1e2  |    lineal grado 3             0.8892     22.7273 21.8381     4.512
-s10w1e2  |     ridge grado 3             1.0272      1.3209  0.2938     0.866
-s10w1e2  | gradient boosting             1.0705      1.2750  0.2044     0.378
-s10w1e2  | Columnas con interacciones de grado 3: 3275
-s10w1e2  | Mejor modelo: gradient boosting
-s10w1e2  | 
-s10w1e2  | Comprobacion
-s10w1e2  | Paso 1: OK
-s10w1e2  | Paso 2: revisa
-s10w1e2  | Paso 3: OK
-s10w1e2  | Paso 4: OK
-s10w1e2  | Paso 5: OK
-s10w1e2 exited with code 0
+| Modelo | MAE entrenamiento (USD) | MAE prueba (USD) |
+|---|---:|---:|
+| Línea base | 13.1998 | 12.5308 |
+| Lineal grado 3 | 0.9127 | 2.438 × 10⁹ |
+| Ridge grado 3 | 1.0272 | 1.3209 |
+| Gradient boosting | 1.0705 | 1.2754 |
 
-```
+Los cinco pasos dieron `OK` con scikit-learn 1.5.2 y SciPy 1.13.1.
 
 **Respuesta 1:** ¿cuántas columnas recibe la regresión con interacciones de grado 3, y cuántas filas de entrenamiento hay? ¿Qué tiene que ver esa comparación con el error en prueba que obtuviste?
 
-La regresión recibe 3275 columnas después de generar las interacciones de grado 3, frente a 2380 filas de entrenamiento. Es decir, hay 895 características más que observaciones, lo que facilita el sobreajuste porque el modelo tiene demasiada flexibilidad respecto a los datos disponibles. Además, la matriz presenta dependencias lineales entre sus columnas. Esto ayuda a explicar por qué el MAE fue de 0.8892 en entrenamiento, pero aumentó a 22.7273 en prueba.
+La regresión usa 3 275 columnas y 2 380 filas de entrenamiento. Algunas columnas son redundantes y el ajuste sin penalización se vuelve numéricamente inestable. Quedó un error de entrenamiento bajo y un error de prueba del orden de miles de millones. La magnitud exacta depende del solucionador.
 
 **Respuesta 2:** ¿qué cambió entre `lineal grado 3` y `ridge grado 3` en el error de entrenamiento, y qué cambió en el de prueba? ¿Por qué Ridge empeora un poco en entrenamiento?
 
-Con Ridge, el MAE de entrenamiento aumentó ligeramente de 0.8892 a 1.0272, mientras que el de prueba disminuyó de 22.7273 a 1.3209. Ridge aplica regularización L2, que penaliza los coeficientes grandes y reduce la sensibilidad del modelo a las particularidades de los datos. Por eso empeora un poco en entrenamiento, pero generaliza mucho mejor. La brecha disminuyó de 21.8381 a 0.2938.
+Ridge subió de 0.9127 a 1.0272 USD en entrenamiento y bajó a 1.3209 USD en prueba. Penalizar coeficientes grandes estabilizó el ajuste, a costa de un error ligeramente mayor sobre los datos de entrenamiento.
 
 **Respuesta 3:** ¿qué modelo quedó mejor en prueba? ¿Cuánto mejor que la línea base?
 
-El mejor modelo en prueba fue Gradient Boosting, con un MAE de 1.2750, frente al 12.5308 de la línea base. Esto representa una reducción de 11.2558 dólares en el error absoluto medio.
+Gradient boosting, con 1.2754 USD de MAE. La línea base obtuvo 12.5308 USD, una diferencia de 11.2554 USD por viaje.
 
 **Si terminas antes:** la brecha de la línea base es negativa (se equivoca menos en prueba que en entrenamiento). ¿Cómo puede pasar eso con un modelo que no aprende nada?
 
-La brecha negativa de la línea base puede ocurrir porque los conjuntos de entrenamiento y prueba contienen viajes diferentes. Aunque el modelo siempre predice la mediana aprendida en entrenamiento, las tarifas de prueba pueden estar más cerca de ese valor. Por eso obtuvo un MAE de 12.5308 en prueba, menor que el 13.1998 de entrenamiento. No significa que el modelo haya aprendido a predecir mejor, sino que la muestra de prueba resultó más favorable para esa predicción constante.
-
-**Sobre el Paso 2:** la brecha obtenida fue de 21.8381, mientras que la comprobación exige más de 100. Los resultados muestran sobreajuste, pero no satisfacen ese umbral específico. La implementación sigue siendo consistente con los TODO y no hace falta modificarla para justificar las respuestas.
+La mediana aprendida se usa en los dos conjuntos. En esta división, las tarifas de prueba quedaron un poco más cerca de esa mediana.
 
 ## Ejercicio 3: los primeros modelos de tu proyecto
 
-Usa tu pipeline de la Semana 9, Sesión 2, con la misma división de entrenamiento y prueba. Esta vez no hay plantilla: escribe el notebook tú.
+[Archivos del Ejercicio 3](desarrollo/ejercicio3/README.md)
 
 
 ### Entregable 1: `modelos_proyecto.py`
 
-Un notebook, en la misma carpeta que tu `pipeline_proyecto.py` (`psets/proyecto/modelado/`), que importe de ahí la preparación y la división (`from pipeline_proyecto import cargar_y_dividir, construir_preparacion`) en vez de copiarlas, y que entrene:
-
-- Una línea base. Elige la que corresponde a tu problema y justifícala abajo: `DummyRegressor` o `DummyClassifier`, o una regla del dominio (por ejemplo, "mañana igual que hoy" si predices una serie en el tiempo).
-- Un modelo lineal (`Ridge` si es regresión, `LogisticRegression` si es clasificación), con la regularización que haga falta.
-- Un ensamblaje (`RandomForestRegressor`, `GradientBoostingRegressor` o sus versiones `Classifier`).
+El [notebook resuelto](desarrollo/modelos_proyecto.ipynb) y el [script](desarrollo/ejercicio3_modelos_proyecto.py) importan la preparación del proyecto. Instala las [dependencias del proyecto](../semana-12-sesion-01/desarrollo/ejercicio3/requirements.txt) y ejecuta desde `desarrollo/`.
 
 ### Entregable 2: `resultados_proyecto.csv`
 
-Una fila por modelo, con la métrica de tu proyecto en entrenamiento y en prueba, la brecha y los segundos de entrenamiento, escrita por el notebook. Antes de hacer commit, reinicia el kernel y corre todo: la tabla tiene que salir de una corrida completa, no de celdas corridas en momentos distintos.
+| Modelo | Balanced accuracy de entrenamiento | Balanced accuracy de prueba |
+|---|---:|---:|
+| Clase mayoritaria | 0,5000 | 0,5000 |
+| Regresión logística | 0,6861 | 0,6793 |
+| Gradient boosting | 0,7069 | 0,6985 |
+
+[Tabla exportada](desarrollo/output/ejercicio3/resultados_proyecto.csv)
 
 ### Entregable 3: respuestas
 
-**¿Cuál es tu línea base, y por qué esa y no otra?**
+**¿Cuál es tu línea base y por qué?** Predecir siempre la clase mayoritaria mide qué aporta un modelo que usa las características del jugador. En prueba obtiene 0,5000 de balanced accuracy y no detecta depreciaciones.
 
-Utilizamos `DummyClassifier(strategy="most_frequent")` como línea base, porque nuestro problema es de clasificación binaria. Este modelo siempre predice la clase más frecuente del entrenamiento, que corresponde a los jugadores que no presentan una depreciación de al menos el 40%.
+**¿Algún modelo se sobreajusta?** El ensamblaje pierde 0,0084 entre entrenamiento y prueba, frente a 0,0068 de la logística. Es una brecha pequeña en este corte. La sesión 11 comprueba si el resultado se sostiene en otros períodos.
 
-La línea base obtuvo una balanced accuracy de 0,5000 y un F1 de 0,0000, porque no identifica ninguna depreciación. Nos sirve como referencia para comprobar si los modelos que utilizan las características de los jugadores realmente mejoran la clasificación.
+**¿Qué regularización aplicaste?** La logística usa L2 con `C=1`. Al quitar L2 y conservar la misma división, obtuvimos 0,679313 de balanced accuracy en prueba frente a 0,679289 con L2. La diferencia es menor a 0,00003. El ensamblaje limita cada árbol a 15 hojas y usa una penalización de 1. [Comparación de la logística con y sin L2](desarrollo/output/ejercicio3/regularizacion_proyecto.csv)
 
-**¿Alguno de tus modelos se sobreajusta? Muestra la evidencia con números de tu tabla.**
-
-Los dos modelos entrenados presentan un rendimiento ligeramente superior en entrenamiento, pero las diferencias son pequeñas.
-
-La regresión logística obtuvo una balanced accuracy de 0,6865 en entrenamiento y 0,6796 en prueba, con una brecha de 0,0069. Gradient Boosting obtuvo 0,7065 en entrenamiento y 0,6975 en prueba, con una brecha de 0,0089.
-
-También observamos diferencias pequeñas en F1: de 0,3809 a 0,3777 para la regresión logística y de 0,4001 a 0,3959 para Gradient Boosting.
-
-Por tanto, no encontramos evidencia de un sobreajuste importante en estos modelos. Ambos mantienen un rendimiento relativamente similar al evaluarse sobre observaciones posteriores a las utilizadas para entrenar.
-
-**¿Qué regularización aplicaste (o por qué no hizo falta), y qué cambió en la tabla?**
-
-En la regresión logística utilizamos regularización L2 con C=1.0, que penaliza los coeficientes grandes para reducir la complejidad del modelo.
-
-En Gradient Boosting limitamos el número máximo de hojas de cada árbol a 15, utilizamos una tasa de aprendizaje de 0,08 y aplicamos regularización L2 con l2_regularization=1.0.
-
-Con estas configuraciones obtuvimos brechas pequeñas entre entrenamiento y prueba: 0,0069 en la regresión logística y 0,0089 en Gradient Boosting. Esto es compatible con una generalización razonable, aunque no podemos atribuir directamente esos resultados a la regularización porque todavía no hemos comparado versiones sin estas restricciones.
-
-**¿Cuánto mejora tu mejor modelo a la línea base?**
-
-El mejor modelo fue Gradient Boosting, con una balanced accuracy de 0,6975 en prueba, frente al 0,5000 de la línea base. Esto representa una mejora de 0,1975, es decir, 19,75 puntos porcentuales.
-
-Además, obtuvo un F1 de 0,3959 y un recall de 0,6747, mientras que la línea base obtuvo cero en ambas métricas.
-
-Aunque el ensamblaje supera claramente a la línea base, su precision de 0,2801 muestra que todavía produce numerosos falsos positivos. Por tanto, el siguiente paso sería estudiar el equilibrio entre precision y recall antes de utilizarlo para predicciones reales.
-
-```python
-"""Ejercicio 3: primeros modelos de depreciacion de futbolistas."""
-
-import os
-import time
-
-import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.dummy import DummyClassifier
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (
-    balanced_accuracy_score,
-    f1_score,
-    precision_score,
-    recall_score,
-)
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-
-
-# Dataset generado en la Semana 9, Sesion 1.
-datos = pd.read_csv("features_proyecto.csv")
-
-OBJETIVO = "TARGET_DEPRECIACION_40"
-
-NUMERICAS = [
-    "EDAD_ANIOS",
-    "HEIGHT_IN_CM",
-    "MARKET_VALUE_IN_EUR",
-    "VALOR_PREVIO_12M_EUR",
-    "VARIACION_PREVIA_12M_PCT",
-    "DESFASE_PREVIO_12M_DIAS",
-    "PARTIDOS_180D",
-    "MINUTES_PLAYED_180D",
-    "GOALS_180D",
-    "ASSISTS_180D",
-    "PARTIDOS_365D",
-    "MINUTES_PLAYED_365D",
-    "GOALS_365D",
-    "ASSISTS_365D",
-    "CAIDA_PREVIA_20",
-]
-
-CATEGORICAS = [
-    "FOOT",
-    "POSITION",
-    "SUB_POSITION",
-    "COMPETITION_ID",
-]
-
-YA_LISTAS = [
-    "ES_MAYOR_30",
-    "TIENE_PARTIDOS_180D",
-    "TIENE_PARTIDOS_365D",
-]
-
-# Permitir que el imputador procese los valores faltantes.
-datos["CAIDA_PREVIA_20"] = datos["CAIDA_PREVIA_20"].astype(float)
-
-X = datos[NUMERICAS + CATEGORICAS + YA_LISTAS]
-y = datos[OBJETIVO]
-
-# Misma division temporal que en la Semana 9, Sesion 2.
-fechas = pd.to_datetime(datos["VALUATION_DATE"])
-
-fecha_corte = fechas.quantile(0.8)
-separacion = pd.Timedelta(days=430)
-
-entrenamiento = fechas < fecha_corte - separacion
-prueba = fechas >= fecha_corte
-
-X_ent = X.loc[entrenamiento]
-X_prueba = X.loc[prueba]
-
-y_ent = y.loc[entrenamiento]
-y_prueba = y.loc[prueba]
-
-print("Fecha de corte:", fecha_corte.date())
-print("Ultima fecha permitida para entrenamiento:",
-      (fecha_corte - separacion).date())
-print("Filas de entrenamiento:", len(X_ent))
-print("Filas de prueba:", len(X_prueba))
-print("Filas reservadas:",
-      len(datos) - len(X_ent) - len(X_prueba))
-
-
-# Preparacion de la Semana 9.
-def preparacion():
-    return ColumnTransformer([
-        ("numericas", Pipeline([
-            ("imputar", SimpleImputer(
-                strategy="median",
-                add_indicator=True
-            )),
-            ("escalar", StandardScaler()),
-        ]), NUMERICAS),
-
-        ("categoricas", Pipeline([
-            ("imputar", SimpleImputer(strategy="most_frequent")),
-            ("codificar", OneHotEncoder(
-                handle_unknown="ignore",
-                sparse_output=False
-            )),
-        ]), CATEGORICAS),
-
-        ("ya_listas", "passthrough", YA_LISTAS),
-    ])
-
-
-resultados = []
-
-
-def evaluar(nombre, modelo):
-    pipeline = Pipeline([
-        ("preparar", preparacion()),
-        ("modelo", modelo),
-    ])
-
-    inicio = time.perf_counter()
-    pipeline.fit(X_ent, y_ent)
-    segundos = time.perf_counter() - inicio
-
-    pred_ent = pipeline.predict(X_ent)
-    pred_prueba = pipeline.predict(X_prueba)
-
-    bal_ent = balanced_accuracy_score(y_ent, pred_ent)
-    bal_prueba = balanced_accuracy_score(y_prueba, pred_prueba)
-
-    f1_ent = f1_score(y_ent, pred_ent, zero_division=0)
-    f1_prueba = f1_score(y_prueba, pred_prueba, zero_division=0)
-
-    precision_prueba = precision_score(
-        y_prueba, pred_prueba, zero_division=0
-    )
-    recall_prueba = recall_score(
-        y_prueba, pred_prueba, zero_division=0
-    )
-
-    resultados.append({
-        "modelo": nombre,
-        "balanced_acc_entrenamiento": round(bal_ent, 4),
-        "balanced_acc_prueba": round(bal_prueba, 4),
-        "brecha": round(bal_ent - bal_prueba, 4),
-        "f1_entrenamiento": round(f1_ent, 4),
-        "f1_prueba": round(f1_prueba, 4),
-        "precision_prueba": round(precision_prueba, 4),
-        "recall_prueba": round(recall_prueba, 4),
-        "segundos": round(segundos, 3),
-    })
-
-    print(
-        f"{nombre:24s} "
-        f"entrenamiento {bal_ent:.4f}   "
-        f"prueba {bal_prueba:.4f}   "
-        f"F1 prueba {f1_prueba:.4f}   "
-        f"precision {precision_prueba:.4f}   "
-        f"recall {recall_prueba:.4f}"
-    )
-
-    return pipeline
-
-
-# Modelo 1: linea base.
-linea_base = DummyClassifier(strategy="most_frequent")
-evaluar("linea base", linea_base)
-
-
-# Modelo 2: regresion logistica con regularizacion L2.
-logistica = LogisticRegression(
-    C=1.0,
-    class_weight="balanced",
-    max_iter=500,
-    random_state=42,
-)   
-evaluar("regresion logistica", logistica)
-
-
-# Modelo 3: ensamblaje con boosting.
-boosting = HistGradientBoostingClassifier(
-    max_iter=100,
-    max_leaf_nodes=15,
-    learning_rate=0.08,
-    l2_regularization=1.0,
-    class_weight="balanced",
-    random_state=42,
-)
-evaluar("gradient boosting", boosting)
-
-
-# Guardar resultados.
-tabla = pd.DataFrame(resultados)
-
-os.makedirs("output/ejercicio3", exist_ok=True)
-tabla.to_csv("output/ejercicio3/resultados_proyecto.csv", index=False)
-
-print()
-print(tabla.to_string(index=False))
-
-mejor = tabla.loc[tabla["balanced_acc_prueba"].idxmax(), "modelo"]
-
-print("\nMejor modelo segun balanced accuracy:", mejor)
-```
-
-```
-s10w1e3  | Fecha de corte: 2023-02-09
-s10w1e3  | Ultima fecha permitida para entrenamiento: 2021-12-06
-s10w1e3  | Filas de entrenamiento: 302189
-s10w1e3  | Filas de prueba: 90018
-s10w1e3  | Filas reservadas: 57871
-s10w1e3  | linea base               entrenamiento 0.5000   prueba 0.5000   F1 prueba 0.0000   precision 0.0000   recall 0.0000
-s10w1e3  | regresion logistica      entrenamiento 0.6865   prueba 0.6796   F1 prueba 0.3777   precision 0.2673   recall 0.6438
-s10w1e3  | gradient boosting        entrenamiento 0.7065   prueba 0.6975   F1 prueba 0.3959   precision 0.2801   recall 0.6747
-s10w1e3  | 
-s10w1e3  |              modelo  balanced_acc_entrenamiento  balanced_acc_prueba  brecha  f1_entrenamiento  f1_prueba  precision_prueba  recall_prueba  segundos
-s10w1e3  |          linea base                      0.5000               0.5000  0.0000            0.0000     0.0000            0.0000         0.0000     0.860
-s10w1e3  | regresion logistica                      0.6865               0.6796  0.0069            0.3809     0.3777            0.2673         0.6438     4.722
-s10w1e3  |   gradient boosting                      0.7065               0.6975  0.0089            0.4001     0.3959            0.2801         0.6747    14.269
-s10w1e3  | 
-s10w1e3  | Mejor modelo segun balanced accuracy: gradient boosting
-s10w1e3 exited with code 0
-```
+**¿Cuánto mejora el mejor modelo?** El ensamblaje mejora 19,85 puntos porcentuales de balanced accuracy sobre la línea base.
 
 ## Antes de la próxima sesión
 
@@ -434,3 +141,7 @@ Para estimar la tarifa de un viaje, podrías entrenar un ensamblaje, entrenar un
 Además del error, mediría el tiempo de entrenamiento y de respuesta, el costo computacional y económico, y los recursos que necesita cada alternativa. También consideraría qué tan fácil es explicar sus predicciones, mantener el modelo y actualizarlo con nuevos datos.
 
 Para una app de taxis es importante obtener estimaciones rápidas, consistentes y económicas. Por eso, si un ensamblaje ofrece un error similar al de una red neuronal o un LLM, pero necesita menos recursos y responde más rápido, probablemente sería la opción más conveniente.
+
+## Nota sobre el proyecto de laboratorio
+
+Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio usa la versión simplificada iniciada en 08-02.
