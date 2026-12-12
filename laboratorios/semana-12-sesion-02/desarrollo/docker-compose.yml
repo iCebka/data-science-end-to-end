@@ -1,0 +1,11 @@
+name: laboratorio-12-02
+
+services:
+  ejercicio1:
+    build: ./ejercicio1
+    ports:
+      - "127.0.0.1:${PUERTO_TARIFA:-8000}:8000"
+  ejercicio2:
+    build: ./ejercicio2
+    ports:
+      - "127.0.0.1:${PUERTO_FRAUDE:-8001}:8000"

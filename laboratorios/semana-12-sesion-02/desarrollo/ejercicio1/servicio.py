@@ -37,7 +37,7 @@ class Viaje(BaseModel):
     # datetime, para que una fecha mal escrita se rechace) y las zonas son
     # obligatorias; distancia_km, pasajeros y metodo_pago pueden llegar
     # vacios (la preparacion los imputa), con valor por defecto None.
-    fecha_hora_inicio: datetime    
+    fecha_hora_inicio: datetime
     zona_origen: str
     zona_destino: str
     distancia_km: float | None = None
@@ -55,8 +55,8 @@ def predecir(viaje: Viaje):
     # TODO 2: convierte el viaje en un DataFrame de una fila
     # (viaje.model_dump() lo da como diccionario), agrega las features y
     # estima la tarifa con el modelo.
-    dto = pd.DataFrame([viaje.model_dump()])
-    datos_enriquecidos = agregar_features(dto)
-    tarifa = modelo.predict(datos_enriquecidos[NUMERICAS + YA_LISTAS + CATEGORICAS])
-    print(tarifa)
+    entrada = pd.DataFrame([viaje.model_dump(exclude_none=True)], columns=Viaje.model_fields)
+    datos = agregar_features(entrada)
+    tarifa = modelo.predict(datos[NUMERICAS + YA_LISTAS + CATEGORICAS])[0]
+
     return {"tarifa_estimada": round(float(tarifa), 2)}
