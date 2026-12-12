@@ -139,7 +139,7 @@ En cada push y pull request, GitHub instala las dependencias de `psets/proyecto/
 
 **Pega el enlace a la ejecución de GitHub Actions donde pasan tus pruebas:**
 
-Pendiente de la primera ejecución autorizada en el repositorio final. Se reprodujo el comando de CI en Docker con Python 3.11 y pasaron las ocho pruebas de pipeline y servicio.
+Pasaron las ocho pruebas de pipeline y servicio en el commit `9690c01`. [Corrida verde en GitHub Actions](https://github.com/iCebka/data-science-end-to-end/actions/runs/48961781368/job/150592417910)
 
 **¿Qué patrón elegiste para tu proyecto, y qué número de latencia lo decide?**
 
@@ -147,7 +147,9 @@ Elegimos un lote nocturno. Fichajes necesita la lista dentro de las 24 horas sig
 
 **Rompe a propósito una de tus pruebas (cambia un valor esperado), haz push y mira qué pasa en GitHub. Después arréglala. ¿Qué te dijo GitHub, y dónde lo viste?**
 
-En la demostración local, cambiar el resultado esperado para un jugador de 30 años produjo una aserción fallida en `test_features_y_dato_faltante`. El comando reportó una prueba fallida y siete aprobadas. Al restaurar la expectativa volvieron a pasar las ocho. La evidencia equivalente de GitHub se añadirá desde una rama de prueba del repositorio final.
+En la rama `evidencia-actions`, el commit `567b57a` cambió el resultado esperado de `[0, 1, 1]` a `[0, 0, 1]` en `test_features_y_dato_faltante`. El jugador de 30 años cumple la condición `EDAD_ANIOS >= 30`, así que el segundo valor que devuelve el pipeline es `1`. En el paso **Correr las pruebas de psets/proyecto**, pytest señaló la aserción y reportó una prueba fallida y siete aprobadas. [Corrida roja en GitHub Actions](https://github.com/iCebka/data-science-end-to-end/actions/runs/48961436541/job/150591328954)
+
+El revert restauró el resultado esperado `[0, 1, 1]`.
 
 ## Antes de la próxima sesión
 
