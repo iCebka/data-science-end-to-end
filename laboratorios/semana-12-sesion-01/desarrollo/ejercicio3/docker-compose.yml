@@ -1,0 +1,12 @@
+name: depreciacion-laboratorio
+services:
+  servicio:
+    build:
+      context: .
+      dockerfile: servicio/Dockerfile
+    ports:
+      - "127.0.0.1:${PUERTO_DEPRECIACION:-8085}:8000"
+    environment:
+      REGISTRO_PREDICCIONES: /salida/predicciones.jsonl
+    volumes:
+      - ./output:/salida

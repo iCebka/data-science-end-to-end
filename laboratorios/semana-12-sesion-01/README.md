@@ -2,11 +2,13 @@
 
 > Objetivo de la sesión: elegir entre servir el modelo de tu proyecto en modalidad batch o en modalidad online, justificando la decisión según la latencia que exige el caso de uso propuesto, y proteger con pruebas automáticas, que corren en cada cambio, el código que lo sirve.
 
-**Lectura previa de esta sesión:** ["MLOps: Batch vs Online ML Systems"](https://medium.com/mlops-republic/mlops-batch-vs-online-ml-system-cbacee834837), MLOps Republic.
+**Lectura previa de esta sesión:** ["MLOps: Batch vs Online ML Systems"](https://medium.com/mlops-republic/mlops-batch-vs-online-ml-system-cbacee834837), MLOps Republic. [Lectura alternativa sobre inferencia por lotes y en línea](https://cloud.google.com/discover/what-is-batch-inference), Google Cloud.
 
 **Referencia de esta sesión:** *Designing Machine Learning Systems*, Chip Huyen, capítulo 7 (despliegue de modelos y servicio de predicción).
 
 ## Requisitos antes de esta sesión
+
+**Solución.** Instalar [las dependencias](./desarrollo/requirements.txt) con Python 3.12. En `desarrollo/ejercicio1/` ejecutar `python entrenar.py`, `python predecir_lote.py` y `python -m pytest -q`. En `desarrollo/ejercicio2/` ejecutar `python entrenar_fraude.py`, `python puntuar_pagos.py` y `python comprobar.py`. Con Docker, desde `desarrollo/` se puede usar `docker compose run --build --rm ejercicio1` o `ejercicio2`. Los CSV de tarifas, pagos y cola quedan en `desarrollo/output/ejercicio1/` y `desarrollo/output/ejercicio2/`, según el ejercicio.
 
 Hoy se agregan tres herramientas: joblib (guardar un modelo entrenado en un archivo), pytest (pruebas automáticas) y GitHub Actions (integración continua). Las librerías nuevas ya están en `requirements.txt`, junto con FastAPI para la sesión siguiente. Sincroniza tu fork y reconstruye el contenedor ("Rebuild Container"), como en la Semana 11. Comprueba desde una terminal:
 
@@ -24,17 +26,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué distingue un sistema de predicción batch de uno online? Da un ejemplo de cada uno.**
 
-_(tu respuesta)_
+Un lote calcula predicciones para un conjunto conocido y guarda el resultado, por ejemplo, tarifas de viajes reservados para mañana. En línea, un servicio calcula cada predicción cuando llega el caso, como una evaluación de fraude al cobrar.
 
 **¿Qué limitación tiene el sistema batch que el online resuelve, y qué cuesta resolverla?**
 
-_(tu respuesta)_
+Un lote solo puede puntuar los casos y datos disponibles al ejecutarse. La respuesta en línea incorpora casos nuevos al momento y exige mantener la API disponible, controlar la latencia y dimensionarla para picos de tráfico.
 
 ## Pregunta de apertura
 
 La app de taxis usa dos modelos: uno estima la tarifa antes de pedir el viaje, otro decide si un pago es fraude. ¿Alguno de los dos se podría calcular una vez por noche para todos los casos posibles? ¿Cuál tiene que responder en el momento, y en cuánto tiempo?
 
-_(tu respuesta)_
+La tarifa por lotes sirve para reservas conocidas. Un origen y destino que el usuario acaba de elegir necesitan una estimación en línea. El fraude tiene que responder antes de autorizar el pago si queremos intervenir en el cobro. En ese caso reservaría decenas de milisegundos para el modelo.
 
 ## Ejercicio 1: la tarifa de los viajes programados, por lotes
 
@@ -50,37 +52,37 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** sin resolver, `predecir_lote.py` escribe una tabla con una sola columna, y `pytest` dice `1 failed, 2 passed`. ¿Cómo pueden pasar dos pruebas si el script no estima ninguna tarifa?
 
-_(tu respuesta)_
+Dos funciones de prueba tenían código preparatorio, pero ningún `assert`. Pytest las dio por aprobadas al acabar sin una excepción. La que comprobaba las columnas sí detectó que faltaban la tarifa y la versión.
 
 **Respuesta 2 (TODO 1 y 2):** 4 de los 60 viajes no tienen pasajeros y 2 no tienen método de pago. ¿Esperas que el script falle en esos viajes, que los salte, o que les estime una tarifa? ¿Por qué?
 
-_(tu respuesta)_
+El lote estima los 60 viajes. El pipeline imputa pasajeros con la mediana de entrenamiento y el método de pago con la categoría más frecuente. Las pruebas comprueban que ningún viaje quede sin estimación.
 
 **Respuesta 3 (TODO 3):** todas las filas de la tabla llevan la misma `version_modelo`. ¿Para qué guardarla en cada fila?
 
-_(tu respuesta)_
+La fila puede salir de la tabla, juntarse con otro lote o llegar sola a un reclamo. Con la versión en esa fila todavía sabemos qué modelo produjo la tarifa.
 
 **Respuesta 4 (TODO 4 y 5):** antes de escribir las dos pruebas, ¿qué cambio en `predecir_lote.py` haría fallar la del `TODO 4`? ¿Y la del `TODO 5`?
 
-_(tu respuesta)_
+Si el script ordena los viajes o descarta una fila, falla la prueba de orden y cantidad. Si deja sin tarifa al viaje incompleto o escribe una versión distinta de la que recibió, falla la segunda.
 
 **Lo que mostró el lote:**
 
-_(anota la versión del modelo, la tarifa más baja, la más alta, y qué tarifa recibieron los viajes sin pasajeros)_
+El lote devolvió 60 tarifas de 4.67 a 70.26 USD. Los viajes sin pasajeros (90023, 90024, 90025 y 90048) recibieron 33.94, 29.88, 25.80 y 17.58 USD, respectivamente. Las tres pruebas pasaron. La huella identifica el archivo concreto que cargó el lote. En esta revisión fue `8749088b4c74` en la corrida local y `146752019a2d` en Docker, con las mismas tarifas.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 ## Ejercicio 2: la cola de revisión de fraude
 
@@ -88,21 +90,27 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). Cada 
 
 **Respuesta 1:** ¿cuántos pagos quedaron en la cola de revisión? ¿Cuántos fraudes esperarías encontrar en los 300 pagos, si la proporción es la de la Semana 11?
 
-_(tu respuesta)_
+Con umbral 0.10 quedaron 26 de 300 pagos para revisión. A la proporción histórica de 295 fraudes en 6 000 pagos, esperaríamos alrededor de 15 fraudes en total. La cola también contiene pagos legítimos.
 
 **Respuesta 2:** este modelo corre por lotes, una vez al día. ¿Qué pierde la empresa por no evaluar cada pago en el momento en que ocurre? ¿Qué tendría que pasar con la revisión para que eso importe?
 
-_(tu respuesta)_
+Durante el día podrían completarse cobros sospechosos y la revisión llegaría recién al día siguiente. Evaluar al cobrar sirve si el proceso puede intervenir a tiempo, por ejemplo, pedir una verificación adicional antes de autorizar.
 
 **Respuesta 3:** la prueba de la cola de revisión arma su propia tabla de cuatro pagos con probabilidades escritas a mano, en vez de usar el modelo. ¿Qué gana la prueba con eso?
 
-_(tu respuesta)_
+La tabla de cuatro pagos fija el resultado esperado, comprueba el orden y prueba el caso justo en 0.10. Un cambio en el entrenamiento no altera esa prueba de la regla.
 
 **Si terminas antes:** sube `UMBRAL` a 0.50 y vuelve a correr `puntuar_pagos.py`. ¿Cuántos pagos quedan en la cola? ¿Siguen pasando todas las pruebas? ¿Por qué?
 
-_(tu respuesta)_
+Al filtrar con 0.50 quedan 13 pagos, frente a los 26 con 0.10. Las pruebas siguen pasando porque pasan su propio umbral a la función y comprueban el filtrado, no el valor de la constante.
 
 ## Ejercicio 3: el despliegue y las pruebas de tu proyecto
+
+[Archivos del Ejercicio 3](desarrollo/ejercicio3/README.md)
+
+
+La [solución del proyecto](desarrollo/ejercicio3/README.md) incluye el [plan de despliegue](desarrollo/ejercicio3/docs/despliegue.md) y las [pruebas del pipeline](desarrollo/ejercicio3/modelado/test_pipeline_proyecto.py). La [guía de traslado](desarrollo/ejercicio3/ci/README.md) explica cómo integrar el [workflow preparado](desarrollo/ejercicio3/ci/pruebas.yml) en el repositorio final.
+
 
 Usa tu proyecto en [`psets/proyecto/`](../../psets/README.md). Esta vez no hay plantilla.
 
@@ -131,20 +139,24 @@ El archivo [`.github/workflows/pruebas.yml`](../../.github/workflows/pruebas.yml
 
 **Pega el enlace a la ejecución de GitHub Actions donde pasan tus pruebas:**
 
-_(tu respuesta)_
+Pendiente de la primera ejecución autorizada en el repositorio final. Se reprodujo el comando de CI en Docker con Python 3.11 y pasaron las ocho pruebas de pipeline y servicio.
 
 **¿Qué patrón elegiste para tu proyecto, y qué número de latencia lo decide?**
 
-_(tu respuesta)_
+Elegimos un lote nocturno. Fichajes necesita la lista dentro de las 24 horas siguientes a una nueva valoración. Los casos llegan como filas identificadas por jugador y fecha. El lote usa las características que ya están disponibles en ese momento.
 
 **Rompe a propósito una de tus pruebas (cambia un valor esperado), haz push y mira qué pasa en GitHub. Después arréglala. ¿Qué te dijo GitHub, y dónde lo viste?**
 
-_(tu respuesta)_
+En la demostración local, cambiar el resultado esperado para un jugador de 30 años produjo una aserción fallida en `test_features_y_dato_faltante`. El comando reportó una prueba fallida y siete aprobadas. Al restaurar la expectativa volvieron a pasar las ocho. La evidencia equivalente de GitHub se añadirá desde una rama de prueba del repositorio final.
 
 ## Antes de la próxima sesión
 
-**Lectura:** ["Journey to Full-Stack Data Scientist: Model Deployment"](https://towardsdatascience.com/journey-to-full-stack-data-scientist-model-deployment-f385f244ec67/), Towards Data Science.
+**Lectura:** ["Journey to Full-Stack Data Scientist: Model Deployment"](https://medium.com/data-science/journey-to-full-stack-data-scientist-model-deployment-f385f244ec67), Towards Data Science.
 
 Hoy la app lee las tarifas de una tabla calculada de noche. Pero cuando un pasajero escribe un destino que no estaba reservado, no hay ninguna fila que leer. ¿Qué tendría que existir para que la app le pregunte al modelo en ese momento, y qué le mandaría?
 
-_(tu respuesta)_
+Haría falta una API de predicción. La app le mandaría la fecha y hora, las zonas y los demás datos que ya conoce, como la distancia estimada y los pasajeros. La respuesta incluiría la tarifa estimada.
+
+## Nota sobre el proyecto de laboratorio
+
+Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio usa la versión simplificada iniciada en 08-02.

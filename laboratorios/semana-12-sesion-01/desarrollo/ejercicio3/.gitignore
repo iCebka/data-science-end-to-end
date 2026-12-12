@@ -1,0 +1,8 @@
+**/__pycache__/
+.pytest_cache/
+mlruns/
+mlartifacts/
+*.db
+servicio/modelo.joblib
+output/
+monitoreo/predicciones.jsonl

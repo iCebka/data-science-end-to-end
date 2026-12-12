@@ -1,0 +1,6 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY ejercicio2/ ./
+CMD ["sh", "-ec", "python entrenar_fraude.py && python puntuar_pagos.py && python comprobar.py && mkdir -p /app/output && cp pagos_puntuados.csv cola_revision.csv /app/output/"]
