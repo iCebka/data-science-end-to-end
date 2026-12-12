@@ -2,11 +2,13 @@
 
 > Objetivo de la sesión: explicar por qué una misma variable cruda puede necesitar codificaciones distintas según el modelo que la consuma, y diseñar al menos dos features derivadas para el dataset de tu proyecto.
 
-**Lectura previa de esta sesión:** ["Feature Engineering that Makes Business Sense"](https://towardsdatascience.com/feature-engineering-that-makes-business-sense-419b9403236e/), Towards Data Science.
+**Lectura previa de esta sesión:** ["Feature Engineering that Makes Business Sense"](https://medium.com/data-science/feature-engineering-that-makes-business-sense-419b9403236e), Towards Data Science.
 
 **Referencia de esta sesión:** *Designing Machine Learning Systems*, Chip Huyen (O'Reilly, 2022), Capítulo 5: Feature Engineering.
 
 ## Requisitos antes de esta sesión
+
+**Solución.** Instalar [las dependencias](./desarrollo/requirements.txt) con Python 3.12. Abrir [features de tiempo](./desarrollo/ejercicio1_features_tiempo.ipynb) y [features de zona](./desarrollo/ejercicio2_features_zona.ipynb) desde `desarrollo/`.
 
 pandas y matplotlib, de la sesión pasada. numpy se instala junto con pandas; verifica con:
 
@@ -159,15 +161,15 @@ En el Paso 5, la distancia entre las 23:00 y las 00:00 pasó de 23 unidades a 0.
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-NO REALIZADO EN CLASE
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Tu razonamiento:**
 
-NO REALIZADO EN CLASE
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-NO REALIZADO EN CLASE
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 ## Ejercicio 2: zona, codificación y disponibilidad
 
@@ -221,6 +223,12 @@ Al momento de pedir el taxi todavía no conocemos la duración real del viaje, l
 
 ## Ejercicio 3: dos features para tu proyecto
 
+[Archivos del Ejercicio 3](desarrollo/ejercicio3/README.md)
+
+
+El [notebook resuelto](desarrollo/features_proyecto.ipynb) contiene las dos características y su evidencia. Usa la tabla etiquetada de 08-02. El script también exporta [las 450 078 filas con sus dos columnas nuevas](desarrollo/output/ejercicio3/features_proyecto.csv).
+
+
 Usa el mismo archivo de tu exploración de la Semana 8 y copia la plantilla [`plantilla-features/features_proyecto.ipynb`](./plantilla-features/features_proyecto.ipynb) a `psets/proyecto/modelado/`, al lado de tu notebook de exploración. Todo lo que pide este ejercicio queda en el notebook: el código de cada feature, la evidencia y la justificación en las celdas de texto.
 
 ### Paso 1: el momento de la predicción (5 minutos)
@@ -238,10 +246,6 @@ No conocemos el valor que tendrá el futbolista dentro de 12 meses. Esa informac
 Completa la plantilla con 2 columnas nuevas, derivadas de las existentes. Al menos una tiene que salir de uno de tus hallazgos de la exploración.
 
 A partir de los hallazgos de la exploración de la Semana 8, creamos dos características binarias: ES_MAYOR_30, que identifica a los jugadores de 30 años o más, y CAIDA_PREVIA_20, que identifica a quienes habían perdido al menos un 20% de su valor respecto a una valoración histórica anterior.
-
-```python
-A partir de los hallazgos de la exploración de la Semana 8, creamos dos características binarias: ES_MAYOR_30, que identifica a los jugadores de 30 años o más, y CAIDA_PREVIA_20, que identifica a quienes habían perdido al menos un 20% de su valor respecto a una valoración histórica anterior.
-```
 
 Para la segunda característica conservamos los valores faltantes, porque no tener una valoración histórica disponible no significa que el jugador no haya sufrido una caída de valor.
 
@@ -307,7 +311,7 @@ s9w1e3 exited with code 0
 
 ## Antes de la próxima sesión
 
-**Lectura:** ["The Dreaded Antagonist: Data Leakage in Machine Learning"](https://towardsdatascience.com/the-dreaded-antagonist-data-leakage-in-machine-learning-5f08679852cc/), Towards Data Science.
+**Lectura:** ["The Dreaded Antagonist: Data Leakage in Machine Learning"](https://medium.com/data-science/the-dreaded-antagonist-data-leakage-in-machine-learning-5f08679852cc), Towards Data Science.
 
 Para escalar la distancia antes de entrenar, le restas la media y la divides por la desviación estándar. ¿Con qué viajes calculas esa media: con todos, o solo con los de entrenamiento? ¿Cambia algo?
 
@@ -316,3 +320,7 @@ La media y la desviación estándar deben calcularse **únicamente con los viaje
 Si calculamos estas estadísticas utilizando todos los viajes, estaríamos incorporando información del conjunto de prueba durante el preprocesamiento. Esto produciría una fuga de información (*data leakage*) y podría generar una evaluación demasiado optimista del modelo.
 
 Por tanto, primero debemos dividir los datos en entrenamiento y prueba, luego ajustar el escalador con los datos de entrenamiento y finalmente aplicar esa transformación a ambos conjuntos.
+
+## Nota sobre el proyecto de laboratorio
+
+Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio usa la versión simplificada iniciada en 08-02.

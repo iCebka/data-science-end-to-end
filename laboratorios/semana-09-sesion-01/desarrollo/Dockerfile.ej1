@@ -1,10 +1,6 @@
 FROM python:3.12-slim
-
 WORKDIR /app
-
-
-COPY . .
-
-RUN pip install -r requirements.txt
-
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY ejercicio1_features_tiempo.py viajes_taxi.csv ./
 CMD ["python3", "ejercicio1_features_tiempo.py"]

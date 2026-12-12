@@ -1,9 +1,18 @@
-import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import pandas as pd
 
 # La misma tabla preparada en la Semana 8.
-datos = pd.read_csv("modelo_etiquetado.csv")
+ruta = Path("modelo_etiquetado.csv")
+if not ruta.is_file():
+    carpeta = Path(__file__).resolve().parent
+    if carpeta.name == "ejercicio3":
+        carpeta = carpeta.parent
+    ruta = carpeta.parents[1] / (
+        "semana-08-sesion-02/desarrollo/plantilla-eda/output/modelo_etiquetado.csv"
+    )
+datos = pd.read_csv(ruta)
 
 # La columna que nuestro modelo va a predecir.
 OBJETIVO = "TARGET_DEPRECIACION_40"
@@ -43,5 +52,13 @@ print(datos.head())
 
 
 # Guardar el dataset con las dos columnas nuevas.
-os.makedirs("output/ejercicio3", exist_ok=True)
-datos.to_csv("output/ejercicio3/features_proyecto.csv", index=False)
+salida = Path("output/ejercicio3/features_proyecto.csv")
+salida.parent.mkdir(parents=True, exist_ok=True)
+with NamedTemporaryFile(dir=salida.parent, delete=False) as archivo:
+    temporal = Path(archivo.name)
+try:
+    datos.to_csv(temporal, index=False)
+    temporal.chmod(0o644)
+    temporal.replace(salida)
+finally:
+    temporal.unlink(missing_ok=True)

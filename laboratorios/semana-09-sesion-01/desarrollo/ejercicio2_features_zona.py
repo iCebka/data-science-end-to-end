@@ -28,7 +28,7 @@ viajes["es_tarifa_fija"] = (
         (viajes["zona_origen"].isin(ZONAS_MANHATTAN))
         & (viajes["zona_destino"] == "JFK Airport")
     )
-)
+).astype(int)
 
 
 tarifas_fijas = viajes[viajes["es_tarifa_fija"] == 1]
