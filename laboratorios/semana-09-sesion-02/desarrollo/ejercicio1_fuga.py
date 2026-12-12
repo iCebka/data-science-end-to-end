@@ -37,7 +37,7 @@ print("Version correcta")
 # TODO 1: divide X e y en entrenamiento (80%) y prueba (20%), con
 # random_state=42, antes de calcular cualquier estadistica.
 X_ent, X_prueba, y_ent, y_prueba = train_test_split(
-    X_preparado, y, test_size=0.2, random_state=42
+    X, y, test_size=0.2, random_state=42
 )
 
 # TODO 2: un Pipeline con tres pasos: imputar con la mediana, escalar y

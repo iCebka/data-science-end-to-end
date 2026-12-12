@@ -2,11 +2,13 @@
 
 > Objetivo de la sesión: construir un pipeline de transformación reproducible con scikit-learn (imputación, codificación, escalado) para el dataset de tu proyecto, que evite la fuga de información entre entrenamiento y validación.
 
-**Lectura previa de esta sesión:** ["The Dreaded Antagonist: Data Leakage in Machine Learning"](https://towardsdatascience.com/the-dreaded-antagonist-data-leakage-in-machine-learning-5f08679852cc/), Towards Data Science.
+**Lectura previa de esta sesión:** ["The Dreaded Antagonist: Data Leakage in Machine Learning"](https://medium.com/data-science/the-dreaded-antagonist-data-leakage-in-machine-learning-5f08679852cc), Towards Data Science.
 
 **Referencia de esta sesión:** [Pipelines and composite estimators (documentación oficial de scikit-learn)](https://scikit-learn.org/stable/modules/compose.html).
 
 ## Requisitos antes de esta sesión
+
+**Solución.** Instalar [las dependencias](./desarrollo/requirements.txt) con Python 3.12. Desde `desarrollo/`, ejecutar `python ejercicio1_fuga.py` y `python ejercicio2_pipeline.py`.
 
 scikit-learn ya viene en el Codespace. En tu laptop, instálalo con `pip install -r requirements.txt` desde la raíz del repositorio. Verifica con:
 
@@ -47,7 +49,7 @@ python3 ejercicio1_fuga.py
 
 **Respuesta 1, antes de ver la solución:** en la versión del compañero, ¿en qué línea entra el conjunto de prueba al entrenamiento? ¿Qué número de la salida lo delata?
 
-La fuga ocurre en la línea X_preparado = escalador.fit_transform(imputador.fit_transform(X)), porque el imputador y el escalador calculan sus estadísticas usando todo el dataset antes de dividirlo. El número que lo delata es 14875 en las filas que vio el escalador, cuando debería haber visto solo las 11900 filas de entrenamiento.
+La fuga ocurre en la línea X_preparado = escalador.fit_transform(imputador.fit_transform(X)), porque el imputador y el escalador calculan sus estadísticas usando todo el dataset antes de dividirlo. El número que lo delata es 2 975 filas en el escalador, frente a las 2 380 que quedaron para entrenamiento.
 
 **Respuesta 2 (TODO 1 y 3):** sin resolver, la versión correcta dice que tiene 2975 filas de prueba. ¿Qué está midiendo ese error, si prueba y entrenamiento son las mismas filas?
 
@@ -59,36 +61,26 @@ Esperaría que el error cambie poco, porque las estadísticas de entrenamiento p
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-```
-s9w2e1  | Version del companero
-s9w2e1  | Filas que vio el escalador: 2975.0
-s9w2e1  | Media de distancia usada para escalar: 8.5034
-s9w2e1  | Error absoluto medio en prueba: 2.5375
-s9w2e1  | 
-s9w2e1  | Version correcta
-s9w2e1  | Filas que vio el escalador: 2380.0
-s9w2e1  | Media de distancia usada para escalar: 0.0076
-s9w2e1  | Filas de prueba: 595
-s9w2e1  | Error absoluto medio en prueba: 2.5375
-s9w2e1 exited with code 0
+| Preparación | Filas vistas por el escalador | Media de distancia (km) | MAE de prueba (USD) |
+|---|---:|---:|---:|
+| Preparar y dividir | 2 975 | 8.5034 | 2.5375 |
+| Dividir y preparar | 2 380 | 8.5576 | 2.5373 |
 
-```
-
-El escalador del compañero utilizó las 2975 filas del dataset, mientras que el de la versión corregida utilizó 2380 filas de entrenamiento y dejó 595 para prueba. Sin embargo, en el TODO 1 se dividió X_preparado en lugar de X, por lo que los datos ya estaban imputados y escalados antes de la división. Esto explica que la media de distancia del segundo escalador sea 0.0076 en lugar de 8.5034. Ambos modelos obtuvieron un MAE de 2.5375, pero la fuga todavía no está completamente corregida. Para solucionarla, el TODO 1 debe dividir X directamente, de modo que el pipeline aprenda las estadísticas únicamente con entrenamiento.
+En la segunda corrida dividimos `X` primero. El pipeline aprende con las 2 380 filas de entrenamiento y evalúa las 595 de prueba. El cambio en MAE fue pequeño, aunque el segundo escalador ya trabaja con datos de entrenamiento únicamente.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-ACTIVIDAD NO REALIZADA EN CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Tu razonamiento:**
 
-ACTIVIDAD NO REALIZADA EN CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-ACTIVIDAD NO REALIZADA EN CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 ## Ejercicio 2: el pipeline completo
 
@@ -126,6 +118,14 @@ Coinciden con las de entrenamiento: 6.94 para distancia y 1 para pasajeros. En c
 El pipeline procesa el viaje sin errores. Como Bronx no apareció en entrenamiento, todas las columnas correspondientes a la zona de origen quedan en 0. Si aplicáramos pd.get_dummies por separado, se crearía una columna para Bronx y faltarían las columnas de otras zonas, generando una estructura diferente a la que espera el modelo.
 
 ## Ejercicio 3: el pipeline de tu proyecto, como script
+
+[Archivos del Ejercicio 3](desarrollo/ejercicio3/README.md)
+
+
+El [módulo resuelto](desarrollo/plantilla-pipeline/pipeline_proyecto.py) expone `agregar_features`, `cargar_y_dividir` y `construir_preparacion`. Instala las [dependencias del proyecto](../semana-12-sesion-01/desarrollo/ejercicio3/requirements.txt) y corre `python ejercicio3_pipeline_proyecto.py` desde `desarrollo/`. Las sesiones siguientes usan esas funciones. El corte quedó fijado en el 9 de febrero de 2023 con la separación de 430 días.
+
+El pipeline excluye identificadores, fecha de valoración y columnas futuras de las entradas. Aprende sus transformaciones solo en las 302 189 filas de entrenamiento y aplica las mismas 82 columnas a las 90 018 de prueba. La preparación conserva el indicador de valor previo faltante.
+
 
 Copia la plantilla [`plantilla-pipeline/pipeline_proyecto.py`](./plantilla-pipeline/pipeline_proyecto.py) a `psets/proyecto/modelado/`, al lado de tu notebook de features. Desde la próxima sesión, tus notebooks de modelos importan este archivo en vez de copiar su código:
 
@@ -218,10 +218,14 @@ s9w2e3 exited with code 0
 
 ## Antes de la próxima sesión
 
-**Lectura:** ["Ensembles in Machine Learning"](https://towardsdatascience.com/ensembles-in-machine-learning-9128215629d1/), Towards Data Science.
+**Lectura:** ["Ensembles in Machine Learning"](https://medium.com/data-science/ensembles-in-machine-learning-9128215629d1), Towards Data Science.
 
 Ya tienes los datos listos para entrenar. Si entrenas dos modelos sobre el mismo conjunto y uno da un error mucho menor en entrenamiento que en prueba, ¿qué le está pasando?
 
 Si un modelo obtiene un error mucho menor en entrenamiento que en prueba, probablemente está sufriendo **sobreajuste (*overfitting*)**. Esto significa que aprendió demasiado bien los patrones y particularidades de los datos de entrenamiento, incluyendo posibles ruidos, pero no consigue generalizar igual de bien a observaciones nuevas.
 
 Podríamos intentar corregirlo reduciendo la complejidad del modelo, aplicando regularización o ajustando sus hiperparámetros. También podríamos comparar métodos de ensamblaje, como Random Forest o Gradient Boosting, para evaluar si conseguimos una mejor generalización.
+
+## Nota sobre el proyecto de laboratorio
+
+Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio usa la versión simplificada iniciada en 08-02.
