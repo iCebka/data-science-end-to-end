@@ -2,11 +2,13 @@
 
 > Objetivo de la sesión: registrar de forma trazable los parámetros, métricas y artefactos de las corridas de entrenamiento de las dos sesiones anteriores, y elegir el modelo final de tu proyecto con esa evidencia.
 
-**Lectura previa de esta sesión:** ["Version Controlling in Practice: Data, ML Model, and Code"](https://towardsdatascience.com/version-controlling-in-practice-data-ml-model-and-code-e13c518067dc/), Towards Data Science.
+**Lectura previa de esta sesión:** ["Version Controlling in Practice: Data, ML Model, and Code"](https://medium.com/data-science/version-controlling-in-practice-data-ml-model-and-code-e13c518067dc), Towards Data Science.
 
 **Referencia de esta sesión:** [ML Experiment Tracking (documentación oficial de MLflow)](https://mlflow.org/docs/latest/ml/tracking/).
 
 ## Requisitos antes de esta sesión
+
+**Solución.** Instalar [las dependencias](./desarrollo/requirements.txt) con Python 3.12. Abrir [registro de corridas](./desarrollo/ejercicio1_registrar_corridas.ipynb) y [comparación](./desarrollo/ejercicio2_comparar_y_elegir.ipynb) desde `desarrollo/`. Para una ejecución independiente, iniciar Jupyter con `MLFLOW_TRACKING_URI=sqlite:///registro_taxis.db` desde esa carpeta.
 
 Hoy se agrega una herramienta: MLflow, que registra cada corrida de entrenamiento. Como en un equipo de datos, el registro vive en un servidor de seguimiento (tracking server), no en tu notebook: el Codespace levanta uno en el puerto 5050 cada vez que inicia, y los notebooks lo encuentran por la variable de entorno `MLFLOW_TRACKING_URI`.
 
@@ -48,7 +50,7 @@ Notebook: [`starter/ejercicio1_registrar_corridas.ipynb`](./starter/ejercicio1_r
 
 **Respuesta 1 (antes de los TODO):** sin resolver, el notebook entrena los tres modelos e imprime sus errores. ¿Cuál de los dos gradient boosting tiene razón? ¿Qué parte de la salida te permite saberlo, y qué parte no?
 
-Ambos resultados son válidos para sus respectivas divisiones de datos. El primer gradient boosting obtuvo un MAE de prueba de 1.2750 con la semilla 42, mientras que el del compañero obtuvo 1.1860 con la semilla 7. La salida permite ver que utilizaron semillas diferentes, pero no permite comprobar todavía que los hiperparámetros y la versión del dataset sean los mismos. Por eso, no podemos concluir que uno de los dos modelos sea mejor.
+Ambos resultados son válidos para sus respectivas divisiones de datos. El primer gradient boosting obtuvo un MAE de prueba de 1.2754 con la semilla 42, mientras que el del compañero obtuvo 1.1867 con la semilla 7. La salida permite ver que utilizaron semillas diferentes, pero no permite comprobar todavía que los hiperparámetros y la versión del dataset sean los mismos. Por eso, no podemos concluir que uno de los dos modelos sea mejor.
 
 **Respuesta 2 (TODO 2 y 3):** de todo lo que se puede registrar de una corrida, ¿qué crees que explica la diferencia entre los dos gradient boosting? ¿Qué parámetro esperas ver distinto en la tabla del paso 5?
 
@@ -60,58 +62,45 @@ Para poder recuperar el pipeline entrenado y utilizarlo nuevamente sin repetir e
 
 **Lo que mostró la tabla del paso 5:**
 
-```
-run_id tags.mlflow.runName params.semilla_division params.huella_datos params.n_estimators  metrics.mae_prueba  metrics.segundos
-d6d688c52b8f4b539c76d08bedad26b1   gradient boosting                       7        4800204d50c0                 100            1.186040          0.164509
-c0514bd082144bc787de2f8a69ae59bc   gradient boosting                      42        4800204d50c0                 100            1.274971          0.154516
-ef597706900e47819bb42b6f49ad90c7    bosque aleatorio                      42        4800204d50c0                 200            1.299323          0.913639
-```
+| Modelo | Semilla | Huella del CSV | Árboles | MAE de prueba (USD) |
+|---|---:|---|---:|---:|
+| Gradient boosting | 7 | `4800204d50c0` | 100 | 1.1867 |
+| Gradient boosting | 42 | `4800204d50c0` | 100 | 1.2754 |
+| Bosque aleatorio | 42 | `4800204d50c0` | 200 | 1.3016 |
 
-En tabla:
-                          
-|run_id tags.mlflow.runName| params.semilla_division| params.huella_datos| params.n_estimators|  metrics.mae_prueba|  metrics.segundos|
-|--|--|--|--|--|--|
-|d6d688c52b8f4b539c76d08bedad26b1|   gradient boosting|                       7 |       4800204d50c0 |                100  |          1.186040 |         0.164509|
-|c0514bd082144bc787de2f8a69ae59bc |  gradient boosting   |                   42        |4800204d50c0     |            100     |       1.274971      |    0.154516|
-|ef597706900e47819bb42b6f49ad90c7  |  bosque aleatorio   |                   42  |      4800204d50c0           |      200     |       1.299323    |      0.913639|
-
-El gradient boosting del compañero obtuvo un MAE de prueba de 1.186040 con la semilla 7, mientras que el nuestro obtuvo 1.274971 con la semilla 42. El bosque aleatorio obtuvo 1.299323, también con la semilla 42. Las tres corridas tienen la misma huella de datos (`4800204d50c0`), por lo que utilizaron el mismo archivo. La diferencia entre los gradient boosting está en la división de entrenamiento y prueba, no en el dataset.
+El notebook guarda el `run_id` y los segundos de cada corrida. Los dos gradient boosting comparten la huella y la configuración, pero se midieron en viajes de prueba distintos.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-NO REALIZADO EN LA CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Tu razonamiento:**
 
-NO REALIZADO EN LA CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-NO REALIZADO EN LA CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 ## Ejercicio 2: comparar con evidencia y elegir
 
 Solo o en pareja. Notebook: [`starter/ejercicio2_comparar_y_elegir.ipynb`](./starter/ejercicio2_comparar_y_elegir.ipynb), sobre el mismo `viajes_features.csv`. Mismo esqueleto del Ejercicio 1, con los cinco modelos de la Semana 10 en un experimento propio. Los pasos 1 a 3 tienen `TODO`; los pasos 4 y 5 solo tienen la comprobación. Complétalos hasta que todas digan `OK`.
 
-||tags.mlflow.runName|	metrics.mae_entrenamiento|	metrics.mae_prueba|	metrics.segundos|	run_id|
-|--|--|--|--|--|--|
-|0|	red neuronal|	1.088204|	1.169505|	1.395101|	5d8afdb660214001bb6748089e51435c|
-|1|	red neuronal|	1.088204|	1.169505|	1.304000|	b4f89f0a89024ff1af774c804798a146|
-|2|	gradient boosting|	1.070539|	1.274971|	0.151662|	787fb6f4b999474393ca80f6599c44ad|
-|3|	gradient boosting|	1.070539|	1.274971|	0.167901|	e048ef0e91884b26b0ce1543345c7f39|
-|4|	bosque aleatorio|	0.474358|	1.299323|	0.881063|	51fa891268934d119a1e6ec00a1e2493|
-|5|	bosque aleatorio|	0.474358|	1.299323|	0.887095|	c261467c7f5e4ef2a45bc2486a207467|
-|6|	ridge|	2.493893|	2.556469|	0.012177|	4cbf3f793fed46afab5205ef1321e1a8|
-|7|	ridge|	2.493893|	2.556469|	0.014686|	99e5c21b213d4c68a26283304ae96583|
-|8|	linea base|	13.199786|	12.530824|	0.024161|	30a6d6e91bf4469983db3c0e7bfbd599|
-|9|	linea base|	13.199786|	12.530824|	0.039755|	bd95f9a124f84e5280f18226e7cda8ea|
+| Modelo | MAE entrenamiento (USD) | MAE prueba (USD) |
+|---|---:|---:|
+| Red neuronal | 1.0882 | 1.1695 |
+| Gradient boosting | 1.0705 | 1.2754 |
+| Bosque aleatorio | 0.4739 | 1.3016 |
+| Ridge | 2.4939 | 2.5565 |
+| Línea base | 13.1998 | 12.5308 |
 
+El modelo recuperado reprodujo el MAE de la corrida ganadora. Los cinco pasos dieron `OK`.
 
 **Respuesta 1:** ¿qué modelo quedó primero en el registro, y por cuánto le gana al segundo?
 
-El mejor modelo fue la red neuronal, con un MAE de prueba de 1.1695, seguida de Gradient Boosting con 1.2750. La diferencia fue de aproximadamente 0.1055 dólares por viaje a favor de la red neuronal.
+El mejor modelo fue la red neuronal, con un MAE de prueba de 1.1695, seguida de Gradient Boosting con 1.2754. La diferencia fue de aproximadamente 0.1058 dólares por viaje a favor de la red neuronal.
 
 **Respuesta 2:** el paso 5 carga el modelo ganador desde el registro y vuelve a calcular su error. ¿Qué te garantiza que coincida con el número registrado? ¿Qué no te garantiza sobre ese modelo?
 
@@ -127,6 +116,12 @@ Además del error, MLflow permite revisar los hiperparámetros de la red neurona
 
 
 ## Ejercicio 3: el registro de tu proyecto
+
+[Archivos del Ejercicio 3](desarrollo/ejercicio3/README.md)
+
+
+Ejecutar el [notebook del registro](desarrollo/ejercicio3/ejercicio3_experimentos_proyecto.ipynb) desde `desarrollo/ejercicio3/` con las [dependencias del proyecto](../semana-12-sesion-01/desarrollo/ejercicio3/requirements.txt), que fijan MLflow 2.17.2 y scikit-learn 1.7.2. Por defecto crea `registro_depreciacion.db`. La tabla se limita a las cuatro corridas de la ejecución actual. [Exportación de la repetición](desarrollo/ejercicio3/corridas_proyecto.csv)
+
 
 Usa tu `pipeline_proyecto.py` y los modelos que entrenaste en las dos sesiones de la Semana 10. Esta vez no hay plantilla.
 
@@ -149,18 +144,20 @@ La tabla de corridas de tu experimento, exportada con `mlflow.search_runs(...).t
 
 **¿Qué modelo elegiste como final? Escribe su `run_id` y los números del registro que sostienen la decisión.**
 
-Elegimos Gradient Boosting como modelo final, con el `run_id` `82c8bc1a272445b79eef00c1d97e0c5d`. Obtuvo la mayor balanced accuracy en prueba, con 0.6975, frente a 0.6796 de la regresión logística y 0.6792 de la red neuronal. También consiguió un F1 de 0.3959, una precision de 0.2801 y un recall de 0.6747, con un tiempo de entrenamiento de 4.10 segundos. Además, recuperamos el modelo desde MLflow y comprobamos que reproduce exactamente la métrica registrada.
+En la repetición elegimos gradient boosting. Su `run_id` fue `17b7cd62f29b46779b96e2717c126f14`. Obtuvo 0,6985 de balanced accuracy, 0,3968 de F1, 0,2807 de precisión y 0,6766 de recall. La red quedó segunda con 0,6848. El notebook recuperó el modelo ganador y volvió a medir 0,6984766745. Una repetición crea identificadores nuevos.
 
 **Si otra persona clona tu repositorio, ¿qué necesita para obtener exactamente el mismo número? ¿Qué de eso quedó registrado en MLflow y qué no?**
 
 Necesitaría el mismo dataset, el código del pipeline, las versiones de las librerías y las configuraciones utilizadas para entrenar. MLflow registra la huella SHA-256 del archivo, las fechas de la división temporal, los hiperparámetros, las métricas y el modelo entrenado. Sin embargo, la huella no permite recuperar los datos originales y los artefactos de MLflow están almacenados localmente, fuera del repositorio. Para reproducir exactamente el entrenamiento también sería necesario conservar el entorno y controlar las posibles fuentes de aleatoriedad.
 
-**Recordamos como en anteriores entregas, estas iteraciones del proyecto final no corresponden los modelos ni el estado final del dataset definitivo que se usará en la entrega final. Aun hay columnas por integrar de las tablas del modelo gold y combinaciones de modelos que considerar. Estos resultados corresponden estados exploratorios iniciales que se desarrollaron para acompañar las sesiones de clase.**
-
 ## Antes de la próxima sesión
 
-**Lectura:** ["How Metrics (and LLMs) Can Trick You: A Field Guide to Paradoxes"](https://towardsdatascience.com/how-metrics-and-llms-can-trick-you-a-field-guide-to-paradoxes/), Towards Data Science.
+**Lectura:** ["How Metrics (and LLMs) Can Trick You: A Field Guide to Paradoxes"](https://singularityfeed.com/how-metrics-and-llms-can-trick-you-a-field-guide-to-paradoxes/), copia en Singularity Feed.
 
 Hoy elegiste el modelo con menor error sobre los 595 viajes de prueba. ¿Cuánto cambiaría ese error si la división hubiera sido otra? ¿Lo viste en algún lado del registro?
 
-El error podría cambiar si utilizáramos otra división, porque los conjuntos de entrenamiento y prueba tendrían ejemplos diferentes. No podemos saber cuánto variaría sin repetir el experimento con otras semillas. En MLflow registramos la semilla utilizada y el error obtenido, pero no medimos su variación entre distintas divisiones. Para conocerla tendríamos que ejecutar varias corridas y comparar sus resultados.
+La red ganadora se midió con una sola división fija. MLflow guardó la semilla y su MAE, por lo que habría que entrenarla con otras divisiones para medir cuánto varía. En el primer ejercicio, el MAE del gradient boosting pasó de 1,2754 a 1,1867 USD al usar otra semilla.
+
+## Nota sobre el proyecto de laboratorio
+
+Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio usa la versión simplificada iniciada en 08-02.
