@@ -8,6 +8,8 @@
 
 ## Requisitos antes de esta sesión
 
+**Solución.** Instalar [las dependencias](./desarrollo/requirements.txt) con Python 3.12. En cada carpeta de `desarrollo/`, seguir los comandos del ejercicio sobre un registro nuevo. Puede usarse `export MLFLOW_TRACKING_URI=sqlite:///registro.db` desde la carpeta de cada ejercicio. Con el servidor en Docker, desde `desarrollo/` usar `docker compose run --build --rm ejercicio1` o `ejercicio2`. Para cambiar el puerto publicado de MLflow, fijar `PUERTO_MLFLOW` al ejecutar Compose.
+
 Nada nuevo que instalar. El registro de modelos es parte del mismo servidor de MLflow que usas desde la Semana 11: se levanta solo al iniciar el Codespace, en el puerto 5050 (si no responde, `bash .devcontainer/mlflow-server.sh`). Los scripts lo encuentran por la variable `MLFLOW_TRACKING_URI`. Los laboratorios de hoy son scripts.
 
 ## Antes de empezar
@@ -16,17 +18,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es la gobernanza de modelos, y qué componentes la forman?**
 
-_(tu respuesta)_
+IBM describe la gobernanza como el control del modelo durante todo su ciclo de vida. Incluye documentar cómo se hizo, mantener un inventario, validar su desempeño y vigilarlo al desplegarlo.
 
 **El artículo pide un inventario central de modelos. ¿Qué datos tendría que tener ese inventario sobre cada modelo, y para qué los necesita alguien que no lo entrenó?**
 
-_(tu respuesta)_
+Registraría su propósito, responsable, método y estado, junto con el identificador de versión y los datos y métricas de validación. Así otro integrante puede saber qué está sirviendo y a quién acudir si necesita cambiarlo.
 
 ## Pregunta de apertura
 
 La sesión pasada, tu servicio cargaba `modelo.joblib`. Si la semana que viene reentrenas y vuelves a exportar, el archivo se reemplaza. Si mañana un usuario reclama por una predicción de hoy, ¿cómo sabrías qué modelo la produjo? ¿Y cómo volverías al modelo anterior si el nuevo resulta peor?
 
-_(tu respuesta)_
+Guardaría la versión junto a cada predicción. Para volver atrás movería `produccion` a la versión anterior. Si el servicio carga `modelo.joblib` al arrancar, exportaría esa versión y reiniciaría el servicio.
 
 ## Ejercicio 1: la tarifa, con registro
 
@@ -43,37 +45,37 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** `registrar_modelo.py` dice `Version None`, `versiones.py` no imprime nada y `promover.py` termina con un error. ¿Qué dice el error, y qué te dice sobre lo que hay en el registro?
 
-_(tu respuesta)_
+El registro respondía que el modelo `tarifa-taxis` no existía. El script entrenaba y medía el modelo, pero todavía no creaba una versión que pudiera recibir el alias.
 
 **Respuesta 2 (TODO 1):** registra dos versiones, una con 64 neuronas y otra con 8. Antes de correr `versiones.py`, ¿cuántas versiones esperas ver, y qué pasó con la primera cuando registraste la segunda?
 
-_(tu respuesta)_
+Aparecen dos versiones: la 1, de 64 neuronas, con MAE 1.1695 USD, y la 2, de 8, con MAE 1.1877 USD. Registrar la 2 conservó la 1.
 
 **Respuesta 3 (TODO 2 y 3):** pon `produccion` en la versión 2 y levanta el servicio (`uvicorn servicio:app --port 8000`). ¿Qué versión dice `/salud`? Ahora mueve el alias a la versión 1 sin reiniciar uvicorn: ¿qué versión responde el servicio? ¿Y después de reiniciarlo?
 
-_(tu respuesta)_
+Con el alias en la 2, el servicio recién iniciado responde 2. Al mover el alias a la 1, el proceso existente sigue respondiendo 2; después de reiniciarlo responde 1.
 
 **Respuesta 4 (TODO 4):** las pruebas usan un modelo de prueba y una versión inventada, `"7"`, sin servidor de MLflow. ¿Qué prueba falla antes del `TODO 4`, y qué comprueba que el `/salud` no comprobaba?
 
-_(tu respuesta)_
+Falla `test_cada_prediccion_dice_que_version_la_calculo`. La ruta de salud ya tenía la versión, pero la prueba exige que también viaje con la respuesta de `/predecir`.
 
 **Lo que respondió el servicio:**
 
-_(anota la tarifa del viaje de Midtown al aeropuerto con la versión 2 y con la versión 1, y qué dijo `version_modelo` en cada caso)_
+`/salud` informó `version_modelo: "2"` al arrancar, mantuvo ese valor al promover la 1 y pasó a `"1"` al volver a cargar el servicio.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 ## Ejercicio 2: el ciclo de vida del modelo de fraude
 
@@ -81,21 +83,27 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). El eq
 
 **Respuesta 1:** ¿qué versión quedó en producción, y por qué no la última que se registró?
 
-_(tu respuesta)_
+Quedó la versión 2, gradient boosting. Su recall fue 0.661, frente a 0.644 de la versión 1 y 0.102 de la versión 3.
 
 **Respuesta 2:** la regresión logística muy regularizada tiene la mayor precisión de las tres. ¿Por qué la regla la rechazó? ¿Qué tendría que cambiar en la regla si la empresa decide que las falsas alarmas cuestan más que los fraudes no detectados?
 
-_(tu respuesta)_
+La versión 3 logró precisión de 0.667, pero recuperó solo el 10.2 % de los fraudes. La regla compara recall. Si las falsas alarmas pasan a pesar más, usaría un costo que incluya ambos errores y exigiría una mejora sobre la versión que sirve.
 
 **Respuesta 3:** abre el modelo `fraude-pagos` en la interfaz de MLflow (puerto 5050, pestaña **Models**). Si dentro de un mes alguien pregunta por qué la versión 3 nunca llegó a producción, ¿dónde está la respuesta?
 
-_(tu respuesta)_
+En `Models → fraude-pagos → versión 3`, las etiquetas dicen `validacion=rechazada` y `comparada_con=2`. La corrida asociada tiene los valores de recall y precisión que explican la decisión.
 
 **Si terminas antes:** vuelve a correr `python ciclo_fraude.py`. ¿Cuántas versiones hay ahora, y cuál está en producción? ¿Es lo que esperabas?
 
-_(tu respuesta)_
+La segunda corrida dejó seis versiones. La 2 siguió en producción porque repetir los mismos candidatos y la misma división repitió sus métricas y la regla exige una mejora estricta.
 
 ## Ejercicio 3: el registro de tu proyecto
+
+[Archivos del Ejercicio 3](desarrollo/ejercicio3/README.md)
+
+
+Los [comandos de registro, promoción y exportación](desarrollo/ejercicio3/servicio/registro.py) se ejecutan desde la raíz de la solución. El [procedimiento de versionado](desarrollo/ejercicio3/docs/despliegue.md#versionado-y-registro) incluye cómo volver a una versión anterior.
+
 
 Usa tu proyecto en [`psets/proyecto/`](../../psets/README.md) y el servicio que construiste la sesión pasada. Esta vez no hay plantilla.
 
@@ -119,11 +127,11 @@ Agrega la sección **Versionado y registro**: cómo se llama tu modelo en el reg
 
 **¿Con qué criterio decides que una versión nueva de tu modelo pasa a producción? ¿Quién lo decide en tu proyecto, y dónde queda registrada la decisión?**
 
-_(tu respuesta)_
+Elegimos la versión 1, el ensamblaje con umbral 0,70. En validación temporal costó 346,9 unidades por mil frente a 371,9 de la versión 2, la red con umbral 0,65. En la prueba final fueron 337,1 y 342,5. Datos registra las métricas y propone mover el alias. Fichajes revisa la carga de trabajo y el efecto por grupo antes de aprobarlo. [Supuestos de costo de 11-02](../semana-11-sesion-02/README.md#ejercicio-3-la-validación-y-la-métrica-de-tu-proyecto)
 
 **Si tu servicio corre en un contenedor sin acceso al servidor de MLflow, ¿cómo sabe qué versión está sirviendo?**
 
-_(tu respuesta)_
+La exportación resuelve el alias en MLflow y guarda en `modelo.joblib` el pipeline, el umbral y el número de versión. La imagen lee esa instantánea. Se verificó por HTTP que `/salud` y `/predecir` informan la versión 1. Cambiar el alias requiere exportar de nuevo y reconstruir para que cambie la versión servida.
 
 ## Antes de la próxima sesión
 
@@ -131,4 +139,8 @@ _(tu respuesta)_
 
 Tu servicio responde en unos milisegundos, `/salud` dice que todo está bien, y cada tarifa dice qué versión la calculó. ¿Qué le pasa a un modelo que responde rápido pero cada vez peor? ¿Cómo te enterarías?
 
-_(tu respuesta)_
+Vigilaría la latencia y el error por separado. Para las tarifas, uniría cada estimación con lo que se cobró y compararía el MAE semanal de la versión con el MAE que justificó aprobarla.
+
+## Nota sobre el proyecto de laboratorio
+
+Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio usa la versión simplificada iniciada en 08-02.

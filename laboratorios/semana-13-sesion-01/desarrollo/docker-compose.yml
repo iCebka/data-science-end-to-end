@@ -1,0 +1,36 @@
+name: laboratorio-13-01
+
+services:
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    ports:
+      - "127.0.0.1:${PUERTO_MLFLOW:-5050}:5050"
+    volumes:
+      - registro:/registro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:5050/health')"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  ejercicio1:
+    build:
+      context: .
+      dockerfile: Dockerfile.ej1
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5050
+    depends_on:
+      mlflow:
+        condition: service_healthy
+  ejercicio2:
+    build:
+      context: .
+      dockerfile: Dockerfile.ej2
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5050
+    depends_on:
+      mlflow:
+        condition: service_healthy
+volumes:
+  registro:

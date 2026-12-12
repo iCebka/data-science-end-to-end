@@ -1,0 +1,6 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY ejercicio1/ ./
+CMD ["sh", "-ec", "python registrar_modelo.py 64 && python registrar_modelo.py 8 && python promover.py 1 && python versiones.py && python -m pytest -q"]
