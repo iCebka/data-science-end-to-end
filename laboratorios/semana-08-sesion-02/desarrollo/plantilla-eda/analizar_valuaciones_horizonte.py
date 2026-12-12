@@ -2,8 +2,9 @@ import numpy as np
 import pandas as pd
 import os
 
+from tablas_gold import ruta_gold
+
 # Parámetros del experimento
-CSV_PATH = 'our_dataset/fact_player_valuation.csv'
 HORIZONTE_MESES = 12
 TOLERANCIA_DIAS = 65
 OUTPUT_PATH = f'output/valuaciones_h{HORIZONTE_MESES}m_tol{TOLERANCIA_DIAS}d.csv'
@@ -74,7 +75,7 @@ def main():
     if HORIZONTE_MESES <= 0 or TOLERANCIA_DIAS < 0:
         raise ValueError('HORIZONTE_MESES debe ser positivo y TOLERANCIA_DIAS no negativo')
 
-    df = pd.read_csv(CSV_PATH, parse_dates=['VALUATION_DATE'])
+    df = pd.read_csv(ruta_gold('fact_player_valuation.csv'), parse_dates=['VALUATION_DATE'])
     columnas = ['PLAYER_ID', 'VALUATION_DATE', 'MARKET_VALUE_IN_EUR']
     df = df.dropna(subset=columnas).copy()
     df = df.sort_values(['PLAYER_ID', 'VALUATION_DATE'])

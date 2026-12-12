@@ -21,6 +21,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from tablas_gold import ruta_gold
+
 
 def leer_csv(path, obligatorias):
     d = pd.read_csv(path, low_memory=False)
@@ -131,9 +133,9 @@ def enriquecer_partidos(base, partidos, ventanas=(180,365)):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--etiquetas', type=Path, default=Path('output/valuaciones_etiquetadas_u40.csv'))
-    ap.add_argument('--valoraciones', type=Path, default=Path('our_dataset/fact_player_valuation.csv'))
-    ap.add_argument('--jugadores', type=Path, default=Path('our_dataset/dim_player.csv'))
-    ap.add_argument('--partidos', type=Path, default=Path('our_dataset/fact_player_match.csv'))
+    ap.add_argument('--valoraciones', type=Path, default=ruta_gold('fact_player_valuation.csv'))
+    ap.add_argument('--jugadores', type=Path, default=ruta_gold('dim_player.csv'))
+    ap.add_argument('--partidos', type=Path, default=ruta_gold('fact_player_match.csv'))
     ap.add_argument('--salida', type=Path, default=Path('output'))
     ap.add_argument('--tolerancia-previa-dias', type=int, default=90)
     ap.add_argument('--target', default='TARGET_DEPRECIACION_40')

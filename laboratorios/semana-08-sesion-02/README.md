@@ -264,7 +264,7 @@ Después de la limpieza quedaron 119 viajes con pasajeros sin registrar y 19 con
 
 La solución está en el [notebook de exploración](desarrollo/plantilla-eda/explorar_proyecto.ipynb). El [CSV entregado](desarrollo/plantilla-eda/output/modelo_etiquetado.csv) permite ejecutarlo directamente.
 
-Para regenerar el dataset y el archivo de auditoría, coloca las tres exportaciones Gold de este ejercicio en `desarrollo/plantilla-eda/our_dataset/`. El repositorio conserva el CSV de modelado y la auditoría se genera localmente. En `desarrollo/plantilla-eda/` ejecuta:
+Las [tres tablas Gold originales](desarrollo/plantilla-eda/our_dataset/) están incluidas como archivos `.csv.gz`. Los scripts leen los archivos comprimidos directamente. Para regenerar el dataset y la auditoría, ejecuta estos comandos desde `desarrollo/plantilla-eda/`:
 
 ```bash
 python analizar_valuaciones_horizonte.py
