@@ -172,7 +172,7 @@ Solicito a Gerencia aprobar una prueba de ajuste y la revisión de la tasa de re
 - [x] `python comprobar.py` dice `OK` en las cinco etapas.
 - [x] `pytest -v` pasa.
 - [x] Las nueve respuestas y la Etapa 6 están escritas, con sus números.
-- [ ] Hiciste commit y push de `starter/` y de este README a tu fork (`hotel.duckdb` y el registro de MLflow no se suben).
+- [x] Hiciste commit y push de `starter/` y de este README a tu fork (`hotel.duckdb` y el registro de MLflow no se suben).
 
 **Si terminas antes:** agrega `assigned_room_type` a `CATEGORICAS`, vuelve a correr `entrenar.py` y compara el costo. ¿Cuándo se conoce el tipo de habitación asignada? ¿La usarías para puntuar la semana?
 

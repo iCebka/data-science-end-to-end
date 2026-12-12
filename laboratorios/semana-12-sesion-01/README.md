@@ -135,7 +135,7 @@ pytest psets/proyecto -v
 
 ### Entregable 3: la integración continua de tu fork
 
-El archivo [`.github/workflows/pruebas.yml`](../../.github/workflows/pruebas.yml) le pide a GitHub que, en cada push, cree una máquina limpia, instale `requirements.txt` y corra `pytest psets/proyecto`. En tu fork viene apagado: en la página de tu fork, pestaña **Actions**, presiona "I understand my workflows, go ahead and enable them". Haz push de tus pruebas y espera la marca verde junto a tu commit.
+En cada push y pull request, GitHub instala las dependencias de `psets/proyecto/requirements.txt` con Python 3.11 y ejecuta `python -m pytest psets/proyecto -v`. La corrida falla si pytest no encuentra pruebas. El resultado aparece en la pestaña **Actions**. [Workflow del proyecto](../../.github/workflows/pruebas.yml)
 
 **Pega el enlace a la ejecución de GitHub Actions donde pasan tus pruebas:**
 
