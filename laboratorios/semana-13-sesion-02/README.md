@@ -8,6 +8,8 @@
 
 ## Requisitos antes de esta sesión
 
+**Solución.** Instalar [las dependencias](./desarrollo/requirements.txt) con Python 3.12. Ejecutar los comandos de los enunciados desde `desarrollo/ejercicio1/` y `desarrollo/ejercicio2/`. También se pueden correr desde `desarrollo/` con `docker compose run --build --rm ejercicio1` o `ejercicio2`. El primer contenedor deja `predicciones.jsonl` y `cobros.csv` en `desarrollo/output/ejercicio1/`.
+
 Nada nuevo que instalar. Los laboratorios de hoy son scripts. El Ejercicio 1 no necesita levantar uvicorn: `simular_noviembre.py` le manda las peticiones al servicio con `TestClient`, como las pruebas.
 
 ## Antes de empezar
@@ -16,17 +18,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿por qué no alcanza con vigilar la salud y el volumen de peticiones del servicio? ¿Qué hay que medir además?**
 
-_(tu respuesta)_
+Una API puede responder rápido y devolver estimaciones equivocadas. Datadog propone comparar la predicción con la verdad cuando llega y vigilar la calidad de las entradas y las distribuciones de las predicciones.
 
 **El artículo dice que la verdad (ground truth) a veces llega con demora, o no llega. ¿Qué propone medir mientras tanto?**
 
-_(tu respuesta)_
+Mientras llega la verdad, miraría cambios en las entradas y en la salida, por ejemplo, la proporción de pagos que se manda a revisar. Esas señales ayudan a investigar; la medición del recall necesita fraudes confirmados.
 
 ## Pregunta de apertura
 
 Tu servicio responde en unos milisegundos, `/salud` dice que todo está bien, y cada tarifa dice qué versión la calculó. ¿Qué le pasa a un modelo que responde rápido pero cada vez peor? ¿Cómo te enterarías?
 
-_(tu respuesta)_
+Separaría salud de la API y calidad de la tarifa. Guardaría el identificador y la versión con la estimación y los uniría a cobros para medir el error de cada semana.
 
 ## Ejercicio 1: la tarifa, instrumentada
 
@@ -43,37 +45,37 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** los 1156 viajes recibieron su tarifa. ¿Qué dicen `/metricas` y `desempeno.py`? ¿Qué podrías afirmar sobre el servicio en noviembre?
 
-_(tu respuesta)_
+`/metricas` devuelve un diccionario vacío y `desempeno.py` termina al no encontrar `predicciones.jsonl`. Sabemos que las peticiones válidas recibieron una respuesta. Todavía faltan registros para medir latencia o error.
 
 **Respuesta 2 (TODO 1 y 2):** antes de correr la simulación, ¿qué latencia p95 esperas, y cuántos errores de validación? ¿Esperas que la latencia cambie entre la primera y la última semana del mes?
 
-_(tu respuesta)_
+Esperaba unos pocos milisegundos por predicción en la prueba local y tres errores de validación por las peticiones incompletas del simulador. El aumento de las tarifas cobradas cambia el error, pero en sí no cambia el trabajo de predecir.
 
 **Respuesta 3 (TODO 3):** el servicio devuelve `id_prediccion` y lo guarda en el registro. ¿Para qué lo necesita el sistema de cobros? ¿Qué pasaría si solo se guardaran la fecha y la tarifa estimada?
 
-_(tu respuesta)_
+`id_prediccion` enlaza el cobro con la estimación concreta. Dos viajes pueden tener la misma hora o la misma tarifa estimada, por lo que esos campos pueden emparejar al viaje equivocado.
 
 **Respuesta 4 (TODO 4):** el MAE en prueba de la versión 1 fue 1.17. Antes de correr `desempeno.py`, ¿qué esperas para cada semana de noviembre?
 
-_(tu respuesta)_
+La referencia era 1.17 USD. Esperaba errores cercanos a ella si en noviembre se mantenía la regla de cobro. Un salto persistente entonces justificaría revisar qué cambió.
 
 **Lo que mostró el monitoreo:**
 
-_(anota la latencia p95, los errores de validación y de servidor, y el MAE de cada semana)_
+De las 1 159 peticiones, 1 156 recibieron una tarifa y tres devolvieron 422. No hubo errores de servidor. El MAE de las semanas del 2, 9, 16 y 23 de noviembre fue de 1.02, 1.27, 4.15 y 4.20 USD. Los cobros coinciden con los del archivo de la sesión 14-02. En 18 de esos viajes falta el método de pago y este servicio lo imputa con la categoría más frecuente del entrenamiento. Por eso sus estimaciones difieren de las guardadas en ese archivo. La latencia p95 se imprime en cada corrida y depende del equipo.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 ## Ejercicio 2: el fraude, cuando la verdad tarda tres semanas
 
@@ -81,21 +83,37 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). El se
 
 **Respuesta 1:** el reporte da tres tipos de alerta. ¿Cuáles son de sistema y cuáles de modelo? ¿El día de la latencia alta coincide con alguna semana de recall bajo?
 
-_(tu respuesta)_
+La latencia p95 es de sistema. La tasa de revisión es una señal indirecta del modelo y el recall mide el modelo con etiquetas. El pico de 78.2 ms fue el 10 de noviembre; el recall cayó en la semana del 16.
 
 **Respuesta 2:** la tasa de alertas se puede calcular el mismo día; el recall, tres semanas después. ¿Qué semana mostró primero el problema la tasa de alertas, y cuándo lo confirmó el recall? ¿Por qué la tasa de alertas no alcanza para decir que el modelo empeoró?
 
-_(tu respuesta)_
+La semana del 16 bajó a 5.03 % de pagos enviados a revisión. El 13 de diciembre terminó el plazo de confirmación del domingo de esa semana; el reporte del 14 mostró un recall de 0.276. También puede haber menos alertas porque hay menos fraude o cambió la mezcla de pagos.
 
 **Respuesta 3:** ¿por qué el reporte no muestra el recall de la semana del 23 de noviembre, si ya hay fraudes confirmados de esa semana?
 
-_(tu respuesta)_
+El último día de la semana del 23 fue el 29 de noviembre. Con 21 días de espera, su recall queda maduro el 20 de diciembre. Los contracargos ya visibles son una parte de los que podrían llegar.
 
 **Si terminas antes:** cambia `HOY` a `"2026-11-30"` y vuelve a correr. ¿Qué semanas tienen recall? ¿Desde qué día el reporte puede mostrar la caída del recall de la semana del 16?
 
-_(tu respuesta)_
+Al 30 de noviembre solo está madura la semana del 2, cuyo recall fue 0.767. La caída de la semana del 16 se puede mostrar desde el 13 de diciembre.
 
 ## Ejercicio 3: el monitoreo de tu proyecto
+
+[Archivos del Ejercicio 3](desarrollo/ejercicio3/README.md)
+
+
+La [repetición histórica](desarrollo/ejercicio3/monitoreo/repetir.py) llama a la API y genera el [reporte mensual](desarrollo/ejercicio3/monitoreo/desempeno.csv). El [script de desempeño](desarrollo/ejercicio3/monitoreo/desempeno.py) une las predicciones a la auditoría de 08-02. El [documento de monitoreo](desarrollo/ejercicio3/docs/monitoreo.md) indica fuentes y umbrales.
+
+Desde la carpeta del [proyecto compartido](../semana-12-sesion-01/desarrollo/ejercicio3/README.md), con el modelo exportado, se vuelve a generar el informe así:
+
+```bash
+python -m monitoreo.repetir servicio/modelo.joblib \
+  ../../../semana-08-sesion-02/desarrollo/plantilla-eda/output/verdad_depreciacion.csv.gz \
+  monitoreo
+```
+
+El [archivo de etiquetas y fechas de 08-02](desarrollo/ejercicio3/monitoreo/verdad_depreciacion.csv.gz) contiene la clave de jugador y fecha y la fecha de la valoración futura.
+
 
 Usa tu proyecto en [`psets/proyecto/`](../../psets/README.md) y el servicio de las dos sesiones anteriores. Esta vez no hay plantilla.
 
@@ -115,11 +133,11 @@ Una tabla con cada métrica que vigilas: si es de sistema o de modelo, de dónde
 
 **¿Cuánto tarda en llegar la verdad en tu proyecto, y qué métrica te avisa mientras tanto?**
 
-_(tu respuesta)_
+Esperamos a que se cierre la ventana de 12 meses más 65 días y exigimos una valoración futura fechada a más tardar en el corte. En el corte del 30 de septiembre de 2024, agosto y septiembre de 2023 aún no tenían etiquetas maduras. Mientras esperamos, vemos la proporción de casos enviados a revisión y la mediana de las puntuaciones. La proporción pasó de 4,2 % a 23,7 % entre esos dos meses.
 
 **¿Qué falla de tu modelo no vería ninguna de tus métricas de sistema?**
 
-_(tu respuesta)_
+El servidor puede responder a tiempo y con código 200 mientras omite depreciaciones de un grupo poco cubierto. En la muestra del laboratorio, los menores de 30 fueron el grupo con más omisiones entre los positivos maduros. Ese problema aparece al unir las predicciones con sus etiquetas y medir por grupo.
 
 ## Antes de la próxima sesión
 
@@ -127,4 +145,8 @@ _(tu respuesta)_
 
 Desde el 16 de noviembre, el modelo de la tarifa se equivoca casi cuatro veces más que en prueba. Los viajes que recibe el servicio son del mismo tipo que los de octubre: las mismas zonas, las mismas distancias, las mismas horas. ¿Qué cambió, entonces? ¿Lo hubieras detectado mirando solo los viajes que llegan?
 
-_(tu respuesta)_
+Cambió el precio cobrado para viajes comparables, en especial los de taxímetro. Las zonas y distancias pueden seguir con la misma distribución. Para detectar el cambio, uniría cada predicción con el cobro y calcularía el error por semana.
+
+## Nota sobre el proyecto de laboratorio
+
+Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio usa la versión simplificada iniciada en 08-02.
