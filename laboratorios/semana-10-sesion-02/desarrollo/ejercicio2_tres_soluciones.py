@@ -122,13 +122,9 @@ print("prompt_llm.txt escrito:", len(prompt), "caracteres")
 
 # Paso 4: predicciones_llm, la lista de 20 numeros de respuestas_llm.txt,
 # y mae_llm, su error absoluto medio sobre los mismos 20 viajes.
-file = 'respuestas_llm3.txt'
-predicciones_llm = []
-
-with open(file, "r", encoding="utf-8") as f:
-    for line in f:
-        #print(line.rstrip())
-        predicciones_llm.append(float(line))
+archivo_respuestas = "respuestas_llm.txt"
+with open(archivo_respuestas, encoding="utf-8") as archivo:
+    predicciones_llm = [float(linea) for linea in archivo if linea.strip()]
 
 print(f"predicciones_llm: {predicciones_llm}")
 mae_llm = mean_absolute_error(y_muestra, predicciones_llm)
@@ -143,7 +139,14 @@ print(f"mae_llm: {mae_llm}")
 
 
 print(f"max_error: {max_dif}")
-print(f"max_error_idx: {idx_max}")
+print(f"Viaje con mayor error (desde 1): {idx_max + 1}")
+
+# Repite el calculo con las otras dos respuestas guardadas del mismo prompt.
+for intento in (2, 3):
+    with open(f"respuestas_llm{intento}.txt", encoding="utf-8") as archivo:
+        predicciones = [float(linea) for linea in archivo if linea.strip()]
+    mae_intento = mean_absolute_error(y_muestra, predicciones)
+    print(f"Intento {intento}: MAE {mae_intento:.4f}, viaje {idx_max + 1}: {predicciones[idx_max]:.2f} USD")
 
 # Paso 5: el costo de estimar 10 000 viajes al mes con el LLM, en
 # dolares, en costo_10000. Busca en la pagina de precios del proveedor
@@ -172,6 +175,6 @@ comprobar(1, red is not None and red.named_steps["modelo"].n_iter_ < 1000)
 comprobar(2, ensamblaje is not None and isinstance(ensamblaje.named_steps["modelo"], GradientBoostingRegressor))
 comprobar(3, mae_red_muestra is not None and mae_ensamblaje_muestra is not None
           and 0 < mae_red_muestra < 3 and 0 < mae_ensamblaje_muestra < 3)
-comprobar(4, os.path.exists("respuestas_llm.txt") and predicciones_llm is not None
+comprobar(4, os.path.exists(archivo_respuestas) and predicciones_llm is not None
           and len(predicciones_llm) == 20 and mae_llm is not None)
 comprobar(5, PRECIO_POR_MILLON_DE_TOKENS is not None and costo_10000 is not None and costo_10000 > 0)

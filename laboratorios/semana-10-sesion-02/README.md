@@ -8,6 +8,8 @@
 
 ## Requisitos antes de esta sesión
 
+**Solución.** Instalar [las dependencias](./desarrollo/requirements.txt) con Python 3.12. Abrir [red neuronal](./desarrollo/ejercicio1_red_neuronal.ipynb) y [tres soluciones](./desarrollo/ejercicio2_tres_soluciones.ipynb) desde `desarrollo/`. Esta última usa la respuesta del LLM ya incluida en `respuestas_llm.txt`. Para regenerar el prompt en un contenedor, usar `docker compose run --build --rm ejercicio2` desde `desarrollo/`. El archivo queda en `output/ejercicio2/prompt_llm.txt`.
+
 - Nada nuevo que instalar: la red neuronal es `MLPRegressor`, de scikit-learn.
 - Acceso a un LLM de chat (ChatGPT, Claude, Gemini u otro; la versión gratuita alcanza), para el Ejercicio 2.
 - La tabla de resultados de tu proyecto de la sesión pasada, y tu `pipeline_proyecto.py`.
@@ -53,7 +55,7 @@ Esperaría que la distancia del viaje sea la variable más importante, porque no
 **Lo que confirmó la salida, TODO por TODO:**
 
 ```
-s10e1  | gradient boosting    entrenamiento  1.0705   prueba  1.2750     0.16 s
+s10e1  | gradient boosting    entrenamiento  1.0705   prueba  1.2754     0.16 s
 s10e1  | red neuronal         entrenamiento  1.0882   prueba  1.1695     1.39 s
 s10e1  | 
 s10e1  |            modelo  mae_entrenamiento  mae_prueba  segundos
@@ -74,15 +76,15 @@ La red neuronal consiguió un menor error de prueba que el ensamblaje, aunque ne
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-ACTIVIDAD NO REALIZADA EN CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Tu razonamiento:**
 
-ACTIVIDAD NO REALIZADA EN CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-ACTIVIDAD NO REALIZADA EN CLASE.
+NO SE REALIZO LA ACTIVIDAD EN CLASE
 
 ## Ejercicio 2: tres soluciones sobre los mismos 20 viajes
 
@@ -94,13 +96,13 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_tres_soluciones.ipynb`](./start
 
 **Respuesta 1:** ¿qué LLM usaste? Completa la tabla con los números de tu corrida.
 
-Se utilizó ChatGPT como LLM, el modelo fue GPT-Sol6.1. Se probaron 3 intentos con el mismo prompt.
+Se guardaron tres respuestas de ChatGPT al mismo prompt, sin anotar la versión exacta del modelo. El notebook evalúa las tres y la tabla usa la primera. Los 0.7255 USD salen de 2 902 caracteres, 500 consultas y un supuesto de 2 USD por millón de tokens de entrada. El cálculo excluye los tokens de salida.
 
 | | Error en los 20 viajes | Costo de entrenar | Costo de 10 000 viajes al mes | ¿Puedes explicar una predicción? |
 |---|---|---|---|---|
-| Gradient boosting | 0.8957 | 0.15s | No medido pero se estima bajo porque es inferencia local | Sí, se analiza las variables del modelo |
-| Red neuronal | 0.9637 | 1.35s | No medido pero se estima bajo porque es inferencia local | Dificil de interpretar, pero parámetros controlables |
-| LLM | 3.8515 | No requiere entrenamiento, alrededor de 1 minuto para generar respuesta | $0.7255 | No es posible, distintos intentos generan distintas respuestas sin ningun cambio en como se ejecuta la inferencia |
+| Gradient boosting | 0.8957 USD | 0.15 s en la corrida de referencia | Inferencia local, sin tarifa por consulta | Se pueden inspeccionar las variables que más pesan. Para un viaje concreto hace falta un análisis adicional. |
+| Red neuronal | 0.9637 USD | 1.35 s en la corrida de referencia | Inferencia local, sin tarifa por consulta | Sus pesos no dan una regla directa para un viaje concreto. |
+| LLM | 3.8515 USD | Se usó un modelo ya entrenado | 0.7255 USD en tokens de entrada | El prompt devuelve solo números. Los tres intentos dieron estimaciones distintas. |
 
 **Respuesta 2:** corre el mismo prompt otra vez, en una conversación nueva. ¿Te dio los mismos 20 números? ¿Qué problema le trae eso a una app que le cobra al pasajero?
 
@@ -110,9 +112,9 @@ Esto sería un problema para una aplicación de taxis, porque un mismo viaje pod
 
 **Respuesta 3:** busca en tus 20 respuestas la peor predicción del LLM. ¿Qué tiene de particular ese viaje? ¿Lo habría aprendido el ensamblaje con las 2380 filas de entrenamiento?
 
-La peor predicción ocurrió en el viaje de la posición 12 de la muestra. Su tarifa real era de $11.46, pero el LLM estimó $70 en dos ejecuciones, produciendo un error absoluto de $58.54. En la segunda ejecución estimó $7.02, mucho más cerca del valor real.
+La peor predicción de los intentos 1 y 3 ocurrió en el viaje 13 de la muestra. Su tarifa real era de $11.46, pero el LLM estimó $70 en dos ejecuciones, produciendo un error absoluto de $58.54. En la segunda ejecución estimó $7.02, mucho más cerca del valor real.
 
-No tenemos todavía las características completas de ese viaje para identificar qué lo hace particular. Sin embargo, el ensamblaje tuvo acceso a 2380 ejemplos de entrenamiento, por lo que pudo aprender relaciones entre las características de los viajes y sus tarifas con mucha más información que los ejemplos proporcionados al LLM. Esto no garantiza que prediga correctamente ese caso, pero sus resultados muestran un error promedio considerablemente menor.
+El viaje fue de JFK a JFK, 1.01 km, con un pasajero y pago en efectivo. La tarifa fija de 70 USD se aplica entre JFK y Manhattan. El ensamblaje recibe esa distinción como feature y tuvo un MAE de 0.8957 USD en la muestra.
 
 **Si terminas antes:** el error en los 20 viajes de muestra no es el mismo que en los 595 de prueba. ¿Por qué no se mide el LLM sobre los 595, y qué tan confiable es una comparación sobre 20?
 
@@ -122,66 +124,30 @@ Una comparación sobre apenas 20 viajes es poco confiable, porque unos pocos cas
 
 ## Ejercicio 3: ¿qué solución conviene para tu proyecto?
 
-Usa tu pipeline y la tabla de resultados de la sesión pasada. Esta vez no hay plantilla.
+[Archivos del Ejercicio 3](desarrollo/ejercicio3/README.md)
+
 
 ### Entregable 1: `comparar_proyecto.ipynb`
 
-Un notebook, al lado de tu `pipeline_proyecto.py`, que importe de ahí tu preparación y tu división, y entrene el mejor ensamblaje de la sesión pasada y una red neuronal simple (`MLPRegressor` o `MLPClassifier`), y registre para cada uno la métrica de prueba, los segundos de entrenamiento y, para la red, la cantidad de parámetros.
+El [notebook](desarrollo/comparar_proyecto.ipynb) usa el [script de comparación](desarrollo/ejercicio3_comparar_proyecto.py) y el pipeline compartido. Instala las [dependencias del proyecto](../semana-12-sesion-01/desarrollo/ejercicio3/requirements.txt) y arranca desde `desarrollo/`. La red tiene 5 377 parámetros. El CSV registra los segundos de cada entrenamiento.
 
 ### Entregable 2: la prueba del LLM
 
-Elige 10 filas de tu conjunto de prueba y escribe un prompt con algunas filas de entrenamiento como ejemplos, como el de `prompt_llm.txt`. Pásalo a un LLM y registra su métrica sobre esas 10 filas, junto con la de tus dos modelos sobre las mismas 10. Si tu problema no se puede plantear así (por ejemplo, porque cada predicción necesita una historia larga), explica por qué; eso también es una respuesta.
+La muestra tiene cinco depreciaciones y cinco casos negativos del conjunto de prueba. Se conserva el [prompt original](desarrollo/output/ejercicio3/prompt_llm.txt) y se vuelven a puntuar sus [diez respuestas guardadas](desarrollo/output/ejercicio3/respuestas_llm.txt). El script verifica que las filas y su orden coincidan con el prompt guardado.
 
 ### Entregable 3: la decisión
 
-Una tabla con las tres opciones (métrica, costo, explicabilidad) y un párrafo que diga cuál usarías en tu proyecto y por qué, con los números de tu tabla.
+| Opción | Balanced accuracy en 10 casos | Balanced accuracy en toda la prueba | Costo y explicabilidad |
+|---|---:|---:|---|
+| Gradient boosting | 0,7000 | 0,6985 | Corre localmente. Se puede estudiar la importancia de sus entradas. |
+| Red neuronal | 0,6000 | 0,6848 | Corre localmente. Sus pesos no dan una explicación directa del caso. |
+| LLM | 0,7000 | — | La versión y el precio exacto de la consulta no quedaron registrados. Respondió con etiquetas. |
 
-
-
-|Modelo |Balanced accuracy (10 casos)| Tiempo de entrenamiento |Costo| Explicabilidad|
-|--|--|--|--|--|
-|Gradient Boosting|0,6000|18,95 s|Inferencia local; costo no medido|Permite analizar la importancia de las características|
-|Red neuronal|0,6000|15,35 s|Inferencia local; costo no medido|Más difícil de interpretar directamente|
-|LLM|0,7000|No requiere entrenamiento local|Depende del proveedor; no medido|Puede generar explicaciones, pero no necesariamente reflejan cómo produjo la predicción|
-
-#### Decisión
-
-Para nuestro proyecto elegiríamos Gradient Boosting. Aunque el LLM obtuvo la mayor balanced accuracy en la muestra de diez futbolistas, esa evaluación es demasiado pequeña para concluir que generaliza mejor.
-
-En cambio, Gradient Boosting obtuvo una balanced accuracy de 0,6975 sobre 90.018 observaciones de prueba, superando a la red neuronal, que alcanzó 0,6792. Además, ambos modelos se evaluaron sobre valoraciones posteriores a las utilizadas durante el entrenamiento.
-
-El ensamblaje también permite estudiar la importancia de las variables utilizadas para predecir la depreciación. Aunque todavía necesitamos analizar mejor sus predicciones individuales, consideramos que ofrece una alternativa más adecuada para trabajar con nuestro dataset estructurado.
-
-Por ahora, mantendríamos Gradient Boosting como nuestro mejor modelo y continuaríamos investigando nuevas características, ajustes de hiperparámetros y formas de mejorar su capacidad predictiva.
-
-**Además, esta elección de modelos no es definitiva aun, pues la extensión del dataset es considerable y aun se encuentran oportunidades de sofisticación del dataset final enriquecido con más metricas deportivas y también de los modelos incluyendo más de esta información. Esta iteración es la primera exploración de modelos para acompañar a las clases y los laboratorios trabajados semanalmente.**
-
-```
-s10w2e3  | Fecha de corte: 2023-02-09
-s10w2e3  | Entrenamiento: 302189
-s10w2e3  | Prueba: 90018
-s10w2e3  | gradient boosting    balanced acc prueba 0.6975 balanced acc 10 0.6000 F1 10 0.6000 tiempo 18.94 s
-s10w2e3  | red neuronal         balanced acc prueba 0.6792 balanced acc 10 0.6000 F1 10 0.6000 tiempo 15.35 s
-s10w2e3  | 
-s10w2e3  | Parametros aprendidos por la red: 5377
-s10w2e3  | Iteraciones de la red: 34
-s10w2e3  | 
-s10w2e3  | Prompt generado: output/ejercicio3/prompt_llm.txt
-s10w2e3  | Caracteres: 4748
-s10w2e3  | 
-s10w2e3  | LLM balanced acc 10: 0.7
-s10w2e3  | 
-s10w2e3  | Comparacion:
-s10w2e3  |            modelo  balanced_acc_prueba  balanced_acc_10  f1_10  precision_10  recall_10  segundos_entrenamiento
-s10w2e3  | gradient boosting               0.6975              0.6 0.6000          0.60        0.6                  18.945
-s10w2e3  |      red neuronal               0.6792              0.6 0.6000          0.60        0.6                  15.351
-s10w2e3  |               LLM                  NaN              0.7 0.6667          0.75        0.6                     NaN
-s10w2e3 exited with code 0
-```
+Usaría el ensamblaje para continuar. Ganó en las 90 018 valoraciones de la comparación temporal. Los diez casos del LLM son un diagnóstico balanceado, distinto de la prevalencia real, y un acierto adicional mueve 0,10 su balanced accuracy. [CSV reproducido](desarrollo/output/ejercicio3/resultados_comparacion.csv) · [Predicciones de la muestra](desarrollo/output/ejercicio3/predicciones_10.csv)
 
 ## Antes de la próxima sesión
 
-**Lectura:** ["Version Controlling in Practice: Data, ML Model, and Code"](https://towardsdatascience.com/version-controlling-in-practice-data-ml-model-and-code-e13c518067dc/), Towards Data Science.
+**Lectura:** ["Version Controlling in Practice: Data, ML Model, and Code"](https://medium.com/data-science/version-controlling-in-practice-data-ml-model-and-code-e13c518067dc), Towards Data Science.
 
 Dos compañeros reportan errores distintos para "el mismo" gradient boosting sobre los mismos datos de taxis. ¿Qué tendrías que saber de cada corrida para descubrir por qué no coinciden?
 
@@ -190,3 +156,7 @@ Para descubrir por qué obtuvieron errores diferentes, necesitaríamos conocer l
 También revisaríamos la versión del código, los hiperparámetros del Gradient Boosting, las versiones de las librerías y la métrica utilizada para evaluar el error.
 
 Con esta información podríamos reproducir ambas ejecuciones y determinar qué diferencias explican los resultados. Por eso es importante llevar un control de versiones no solo del código, sino también de los datos, la configuración y los modelos entrenados.
+
+## Nota sobre el proyecto de laboratorio
+
+Por el avance asíncrono de los laboratorios y del proyecto definitivo, este ejercicio usa la versión simplificada iniciada en 08-02.

@@ -1,11 +1,8 @@
 FROM python:3.12-slim
-
 WORKDIR /app
-
+ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 COPY requirements.txt .
-
-RUN pip install -r requirements.txt
-
-COPY . .
-
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY ejercicio1_red_neuronal.py viajes_features.csv ./
 CMD ["python3", "ejercicio1_red_neuronal.py"]

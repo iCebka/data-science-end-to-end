@@ -1,62 +1,19 @@
-
-"""Ejercicio 3: ensamblaje, red neuronal y LLM para depreciacion."""
-
-import os
-import time
+"""Compara el ensamblaje, la red y la respuesta guardada del LLM."""
+from io import StringIO
+from pathlib import Path
+import sys
 
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.impute import SimpleImputer
-from sklearn.metrics import (
-    balanced_accuracy_score,
-    f1_score,
-    precision_score,
-    recall_score,
-)
-from sklearn.neural_network import MLPClassifier
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.utils.class_weight import compute_sample_weight
 
+for padre in Path(__file__).resolve().parents:
+    proyecto = padre / "semana-12-sesion-01/desarrollo/ejercicio3"
+    if proyecto.is_dir():
+        sys.path.insert(0, str(proyecto))
+        break
 
-datos = pd.read_csv("features_proyecto.csv")
-OBJETIVO = "TARGET_DEPRECIACION_40"
-SALIDA = "output/ejercicio3"
-os.makedirs(SALIDA, exist_ok=True)
+from modelado.modelos import evaluar, medir
+from modelado.pipeline_proyecto import ENTRADAS, OBJETIVO, cargar_y_dividir
 
-NUMERICAS = [
-    "EDAD_ANIOS",
-    "HEIGHT_IN_CM",
-    "MARKET_VALUE_IN_EUR",
-    "VALOR_PREVIO_12M_EUR",
-    "VARIACION_PREVIA_12M_PCT",
-    "DESFASE_PREVIO_12M_DIAS",
-    "PARTIDOS_180D",
-    "MINUTES_PLAYED_180D",
-    "GOALS_180D",
-    "ASSISTS_180D",
-    "PARTIDOS_365D",
-    "MINUTES_PLAYED_365D",
-    "GOALS_365D",
-    "ASSISTS_365D",
-    "CAIDA_PREVIA_20",
-]
-
-CATEGORICAS = [
-    "FOOT",
-    "POSITION",
-    "SUB_POSITION",
-    "COMPETITION_ID",
-]
-
-YA_LISTAS = [
-    "ES_MAYOR_30",
-    "TIENE_PARTIDOS_180D",
-    "TIENE_PARTIDOS_365D",
-]
-
-# Variables que mostraremos al LLM.
 LEGIBLES = [
     "EDAD_ANIOS",
     "POSITION",
@@ -72,180 +29,39 @@ LEGIBLES = [
     "ASSISTS_365D",
 ]
 
-datos["CAIDA_PREVIA_20"] = datos["CAIDA_PREVIA_20"].astype(float)
-
-X = datos[NUMERICAS + CATEGORICAS + YA_LISTAS]
-y = datos[OBJETIVO]
-
-# Misma division que en las semanas 9 y 10.
-fechas = pd.to_datetime(datos["VALUATION_DATE"])
-fecha_corte = fechas.quantile(0.8)
-separacion = pd.Timedelta(days=430)
-
-entrenamiento = fechas < fecha_corte - separacion
-prueba = fechas >= fecha_corte
-
-X_ent = X.loc[entrenamiento]
-X_prueba = X.loc[prueba]
-y_ent = y.loc[entrenamiento]
-y_prueba = y.loc[prueba]
-
-print("Fecha de corte:", fecha_corte.date())
-print("Entrenamiento:", len(X_ent))
-print("Prueba:", len(X_prueba))
-
-
-def preparacion():
-    return ColumnTransformer([
-        ("numericas", Pipeline([
-            ("imputar", SimpleImputer(
-                strategy="median",
-                add_indicator=True
-            )),
-            ("escalar", StandardScaler()),
-        ]), NUMERICAS),
-
-        ("categoricas", Pipeline([
-            ("imputar", SimpleImputer(strategy="most_frequent")),
-            ("codificar", OneHotEncoder(
-                handle_unknown="ignore",
-                sparse_output=False
-            )),
-        ]), CATEGORICAS),
-
-        ("ya_listas", "passthrough", YA_LISTAS),
-    ])
-
-
-# Muestra de 10: 5 positivos y 5 negativos.
-# Es una muestra diagnostica, no representativa.
-indices_muestra = pd.concat([
+origen = Path("features_proyecto.csv")
+ent, prueba = cargar_y_dividir(origen if origen.is_file() else None)
+X_ent, X_prueba = ent[ENTRADAS], prueba[ENTRADAS]
+y_ent, y_prueba = ent[OBJETIVO], prueba[OBJETIVO]
+indices = pd.concat([
     y_prueba[y_prueba == 0].sample(5, random_state=7),
     y_prueba[y_prueba == 1].sample(5, random_state=7),
 ]).sample(frac=1, random_state=7).index
+muestra, y_muestra = X_prueba.loc[indices], y_prueba.loc[indices]
+salida = Path("output/ejercicio3")
+salida.mkdir(parents=True, exist_ok=True)
+predicciones = pd.DataFrame({"target_real": y_muestra}, index=indices)
+filas = []
 
-muestra = X_prueba.loc[indices_muestra]
-y_muestra = y_prueba.loc[indices_muestra]
+for nombre in ("gradient boosting", "red neuronal"):
+    modelo, medidas = evaluar(nombre, ent, prueba)
+    pred = modelo.predict(muestra)
+    predicciones[nombre] = pred
+    fila = dict(modelo=nombre, balanced_acc_prueba=medidas["balanced_acc_prueba"],
+                segundos_entrenamiento=medidas["segundos"])
+    fila.update({f"{k}_10": v for k, v in medir(y_muestra, pred).items()})
+    filas.append(fila)
+    if nombre == "red neuronal":
+        red = modelo.named_steps["modelo"]
+        print("Parámetros de la red:", sum(x.size for x in red.coefs_ + red.intercepts_))
 
-
-def metricas(y_real, pred):
-    return {
-        "balanced_accuracy": balanced_accuracy_score(y_real, pred),
-        "f1": f1_score(y_real, pred, zero_division=0),
-        "precision": precision_score(y_real, pred, zero_division=0),
-        "recall": recall_score(y_real, pred, zero_division=0),
-    }
-
-
-resultados = []
-predicciones_muestra = pd.DataFrame({
-    "target_real": y_muestra.to_numpy()
-})
-
-
-def evaluar(nombre, modelo, balancear=False):
-    pipeline = Pipeline([
-        ("preparar", preparacion()),
-        ("modelo", modelo),
-    ])
-
-    inicio = time.perf_counter()
-
-    if balancear:
-        pesos = compute_sample_weight(
-            class_weight="balanced", y=y_ent
-        )
-        pipeline.fit(
-            X_ent, y_ent, modelo__sample_weight=pesos
-        )
-    else:
-        pipeline.fit(X_ent, y_ent)
-
-    segundos = time.perf_counter() - inicio
-
-    pred_prueba = pipeline.predict(X_prueba)
-    pred_muestra = pipeline.predict(muestra)
-
-    completo = metricas(y_prueba, pred_prueba)
-    reducido = metricas(y_muestra, pred_muestra)
-
-    resultados.append({
-        "modelo": nombre,
-        "balanced_acc_prueba": round(
-            completo["balanced_accuracy"], 4
-        ),
-        "balanced_acc_10": round(
-            reducido["balanced_accuracy"], 4
-        ),
-        "f1_10": round(reducido["f1"], 4),
-        "precision_10": round(reducido["precision"], 4),
-        "recall_10": round(reducido["recall"], 4),
-        "segundos_entrenamiento": round(segundos, 3),
-    })
-
-    predicciones_muestra[nombre] = pred_muestra
-
-    print(
-        f"{nombre:20s} "
-        f"balanced acc prueba {completo['balanced_accuracy']:.4f} "
-        f"balanced acc 10 {reducido['balanced_accuracy']:.4f} "
-        f"F1 10 {reducido['f1']:.4f} "
-        f"tiempo {segundos:.2f} s"
-    )
-
-    return pipeline
-
-
-# Modelo 1: mejor ensamblaje de la sesion pasada.
-ensamblaje = evaluar(
-    "gradient boosting",
-    HistGradientBoostingClassifier(
-        max_iter=100,
-        max_leaf_nodes=15,
-        learning_rate=0.08,
-        l2_regularization=1.0,
-        class_weight="balanced",
-        random_state=42,
-    ),
-)
-
-# Modelo 2: red neuronal simple con una capa de 64 neuronas.
-red = evaluar(
-    "red neuronal",
-    MLPClassifier(
-        hidden_layer_sizes=(64,),
-        max_iter=200,
-        batch_size=512,
-        early_stopping=True,
-        n_iter_no_change=10,
-        random_state=42,
-    ),
-    balancear=True,
-)
-
-modelo_red = red.named_steps["modelo"]
-
-parametros_red = (
-    sum(matriz.size for matriz in modelo_red.coefs_)
-    + sum(vector.size for vector in modelo_red.intercepts_)
-)
-
-print("\nParametros aprendidos por la red:", parametros_red)
-print("Iteraciones de la red:", modelo_red.n_iter_)
-
-
-# Generar 30 ejemplos historicos para el LLM:
-# 15 casos positivos y 15 negativos.
-indices_ejemplos = pd.concat([
+idx_ejemplos = pd.concat([
     y_ent[y_ent == 0].sample(15, random_state=7),
     y_ent[y_ent == 1].sample(15, random_state=7),
 ]).sample(frac=1, random_state=7).index
-
-ejemplos = X_ent.loc[indices_ejemplos, LEGIBLES].copy()
-ejemplos[OBJETIVO] = y_ent.loc[indices_ejemplos]
-
+ejemplos = X_ent.loc[idx_ejemplos, LEGIBLES].copy()
+ejemplos[OBJETIVO] = y_ent.loc[idx_ejemplos]
 sin_etiqueta = muestra[LEGIBLES].copy()
-
 prompt = (
     "Eres un clasificador de depreciacion del valor de mercado "
     "de futbolistas.\n"
@@ -265,66 +81,28 @@ prompt = (
     + sin_etiqueta.to_csv(index=False, na_rep="")
 )
 
-ruta_prompt = f"{SALIDA}/prompt_llm.txt"
-with open(ruta_prompt, "w", encoding="utf-8") as archivo:
-    archivo.write(prompt)
+ruta_prompt = salida / "prompt_llm.txt"
+ruta_respuestas = salida / "respuestas_llm.txt"
+if ruta_respuestas.exists():
+    prompt_guardado = ruta_prompt.read_text(encoding="utf-8")
+    # Las versiones de pandas pueden redondear el último decimal del CSV.
+    marca = "Ejemplos historicos con etiqueta:\n"
+    separador = "\nFutbolistas sin etiqueta:\n"
+    anterior, nuevo = prompt_guardado.split(marca), prompt.split(marca)
+    if anterior[0] != nuevo[0]:
+        raise ValueError("Las instrucciones del prompt cambiaron.")
+    for a, b in zip(anterior[1].split(separador), nuevo[1].split(separador), strict=True):
+        pd.testing.assert_frame_equal(pd.read_csv(StringIO(a)), pd.read_csv(StringIO(b)),
+                                      check_exact=False, rtol=1e-12, atol=1e-12)
+    prompt = prompt_guardado
+    llm = [int(l) for l in ruta_respuestas.read_text(encoding="utf-8").splitlines() if l.strip()]
+    if len(llm) != 10 or not set(llm) <= {0, 1}:
+        raise ValueError("Se esperaban 10 etiquetas binarias.")
+    filas.append(dict(modelo="LLM", **{f"{k}_10": v for k, v in medir(y_muestra, llm).items()}))
+    predicciones["LLM"] = llm
 
-print("\nPrompt generado:", ruta_prompt)
-print("Caracteres:", len(prompt))
-
-
-# Leer las 10 predicciones si ya existe el archivo.
-ruta_respuestas = f"{SALIDA}/respuestas_llm.txt"
-
-if os.path.exists(ruta_respuestas):
-    with open(ruta_respuestas, encoding="utf-8") as archivo:
-        pred_llm = [
-            int(linea.strip())
-            for linea in archivo
-            if linea.strip()
-        ]
-
-    if len(pred_llm) != 10 or any(
-        pred not in (0, 1) for pred in pred_llm
-    ):
-        raise ValueError(
-            "respuestas_llm.txt debe contener exactamente "
-            "10 numeros, cada uno 0 o 1."
-        )
-
-    medidas_llm = metricas(y_muestra, pred_llm)
-
-    resultados.append({
-        "modelo": "LLM",
-        "balanced_acc_prueba": None,
-        "balanced_acc_10": round(
-            medidas_llm["balanced_accuracy"], 4
-        ),
-        "f1_10": round(medidas_llm["f1"], 4),
-        "precision_10": round(medidas_llm["precision"], 4),
-        "recall_10": round(medidas_llm["recall"], 4),
-        "segundos_entrenamiento": None,
-    })
-
-    predicciones_muestra["LLM"] = pred_llm
-    print(
-        "\nLLM balanced acc 10:",
-        round(medidas_llm["balanced_accuracy"], 4)
-    )
-else:
-    print(
-        "\nLLM pendiente. Copia el prompt al chat y guarda "
-        "sus 10 respuestas en:", ruta_respuestas
-    )
-
-
-# Guardar resultados y predicciones para auditoria.
-tabla = pd.DataFrame(resultados)
-tabla.to_csv(f"{SALIDA}/resultados_comparacion.csv", index=False)
-
-predicciones_muestra.to_csv(
-    f"{SALIDA}/predicciones_10.csv", index=False
-)
-
-print("\nComparacion:")
-print(tabla.to_string(index=False))
+ruta_prompt.write_text(prompt, encoding="utf-8")
+tabla = pd.DataFrame(filas)
+tabla.to_csv(salida / "resultados_comparacion.csv", index=False, float_format="%.6f")
+predicciones.to_csv(salida / "predicciones_10.csv", index=False)
+print(tabla.round(4).to_string(index=False))

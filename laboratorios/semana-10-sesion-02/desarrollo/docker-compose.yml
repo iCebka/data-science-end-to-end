@@ -1,3 +1,5 @@
+name: laboratorio-10-02
+
 services:
   ejercicio1:
     build:
@@ -19,6 +21,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.ej3
+      additional_contexts:
+        proyecto: ../../semana-12-sesion-01/desarrollo/ejercicio3
     container_name: s10w2e3
     volumes:
       - ./output/ejercicio3:/app/output/ejercicio3

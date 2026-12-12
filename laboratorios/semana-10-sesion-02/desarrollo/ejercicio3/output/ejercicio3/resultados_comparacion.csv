@@ -1,0 +1,4 @@
+modelo,balanced_acc_prueba,segundos_entrenamiento,balanced_acc_10,f1_10,precision_10,recall_10
+gradient boosting,0.698477,14.638322,0.700000,0.666667,0.750000,0.600000
+red neuronal,0.684825,7.899887,0.600000,0.600000,0.600000,0.600000
+LLM,,,0.700000,0.666667,0.750000,0.600000
